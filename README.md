@@ -9,21 +9,31 @@ Requires Python 3.10 or newer.
 
 ```bash
 pip install cvassist
-cvassist setup        # downloads the model files once (about 213 MB); also happens on first use
+cvassist setup        # downloads the model files once; also happens on the first command
 cvassist check
 ```
 
 If the `cvassist` command is not found, use `python -m cvassist <command>` instead.
 
-The knowledge base ships inside the package. The model files are downloaded from this repo's
-[GitHub release](https://github.com/AbdulRahmanAzam/ChatSheet-of-OpenCV/releases/tag/models-v1) into a per-user
-cache folder (`%LOCALAPPDATA%\cvassist` on Windows, `~/.cache/cvassist` on Linux, `~/Library/Caches/cvassist` on
+pip cannot download models during install, so the first `cvassist` command (or `cvassist setup`) fetches them,
+one by one, smallest first:
+
+| Model | Size | Used by |
+|---|---|---|
+| answer re-ranker (MiniLM) | 16 MB | `ask` |
+| MCQ reader (DeBERTa-v3-base) | 197 MB | `mcq` |
+| code model (Qwen2.5-Coder 1.5B, Q4_K_M) | 1.1 GB | `code` |
+
+It also installs the `llama-cpp-python` runtime for `code` from prebuilt CPU wheels (no compiler needed).
+Each download is independent: if the big code model fails on a slow connection, or you press Ctrl+C, the small
+ones still work, and `cvassist setup` resumes it from where it stopped. Every file is checked by SHA-256.
+
+The knowledge base ships inside the package. The two small models come from this repo's
+[GitHub release](https://github.com/AbdulRahmanAzam/ChatSheet-of-OpenCV/releases/tag/models-v1), the code model
+from [Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF). They go
+into a per-user cache folder (`%LOCALAPPDATA%\cvassist` on Windows, `~/.cache/cvassist` on Linux, `~/Library/Caches/cvassist` on
 macOS). Set `CVASSIST_HOME` to use another folder.
 
-Optional (experimental `code` command): `pip install "cvassist[code]"`, then download
-`qwen2.5-coder-0.5b-instruct-q4_k_m.gguf` from
-[Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF) into
-`<cache folder>/models/qwen2.5-coder/`.
 
 ### From source
 

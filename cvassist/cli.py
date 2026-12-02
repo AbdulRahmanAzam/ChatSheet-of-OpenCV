@@ -25,7 +25,9 @@ COMMANDS
   plan     Full step-by-step plan for a task (every step: why, settings, code, warnings, manual facts)
   search   Look up topics in the knowledge base
   code     EXPERIMENTAL: write new code for a custom "write solve(img) that ..." question
-  setup    Download the model files (about 213 MB, once; also happens on first use)
+  setup    Download the model files once (also happens on first use), smallest first:
+             answer re-ranker 16 MB, MCQ reader 197 MB, code model 1.1 GB
+           A download that fails or is stopped (Ctrl+C) is resumed next time; the others still work.
   check    Check that this machine has everything installed
   help     Show this help
 
@@ -74,11 +76,40 @@ def ensure_models(names, required=True):
     return ok
 
 
-def cmd_setup(a):
+SETUP_MARK = '.first-setup-done'
+
+
+def full_setup(force=False):
+    """Every model, one by one, smallest first, plus the code-model runtime. A failure in one part never stops
+    the others. Returns True if everything is installed."""
     from cvassist import download
-    ok = download.download(cvpaths.MODELS, force=a.force)
-    print(('Models ready in ' if ok else 'Some downloads failed. Run  cvassist setup  again. Folder: ') + str(cvpaths.MODELS))
-    if not ok:
+    small = [n for n in download.ORDER if n != 'qwen2.5-coder']
+    download.download(cvpaths.MODELS, small, force=force)
+    runtime = download.install_llama()
+    download.download(cvpaths.MODELS, ['qwen2.5-coder'], force=force)
+    cvpaths.MODELS.mkdir(parents=True, exist_ok=True)
+    (cvpaths.MODELS / SETUP_MARK).touch()
+    left = download.missing(cvpaths.MODELS)
+    print('\nSetup summary (' + str(cvpaths.MODELS) + '):', file=sys.stderr)
+    for n in download.ORDER:
+        print(f'  {download.MODELS[n].label:26s} {"OK" if n not in left else "NOT YET - run  cvassist setup  to resume"}',
+              file=sys.stderr)
+    print(f'  {"code runtime (llama.cpp)":26s} {"OK" if runtime else "NOT INSTALLED - code command unavailable"}',
+          file=sys.stderr)
+    return not left and runtime
+
+
+def first_run():
+    """On the very first command after pip install, fetch everything once (pip itself cannot download models)."""
+    if not (cvpaths.MODELS / SETUP_MARK).exists():
+        print('First run: downloading the model files (one time). Press Ctrl+C to skip the current download; '
+              'it resumes next time with  cvassist setup.\n', file=sys.stderr)
+        full_setup()
+        print(file=sys.stderr)
+
+
+def cmd_setup(a):
+    if not full_setup(force=a.force):
         sys.exit(1)
 
 
@@ -144,9 +175,15 @@ def cmd_search(a):
 
 
 def cmd_code(a):
+    from cvassist import download
+    qwen = cvpaths.MODELS / 'qwen2.5-coder'
+    if not (qwen.exists() and any(qwen.glob('*.gguf'))):
+        download.download(cvpaths.MODELS, ['qwen2.5-coder'])
+    if not any(qwen.glob('*.gguf')):
+        sys.exit('The code model is not downloaded yet. Run  cvassist setup  (it resumes where it stopped).')
+    if not download.install_llama():
+        sys.exit('The code command needs llama-cpp-python, which could not be installed on this system.')
     import codegen
-    if not (codegen.MODELS.exists() and any(codegen.MODELS.glob('*.gguf'))):
-        sys.exit(f'The code model is not installed ({codegen.MODELS} / *.gguf). See HOW_TO_USE.md, section "Optional".')
     argv = [a.question] + (['--out=' + a.out] if a.out else []) + (['--model=' + a.model] if a.model else [])
     codegen.main(argv)
 
@@ -170,9 +207,11 @@ def cmd_check(a):
     ]:
         print(f'  {name:18s} {"OK" if path.exists() else "MISSING (" + str(path) + ")  -> cvassist setup"}   needed for: {needed_for}')
         ok &= path.exists()
+    from cvassist import download
     code_dir = cvpaths.MODELS / 'qwen2.5-coder'
     gguf = list(code_dir.glob('*.gguf')) if code_dir.exists() else []
-    print(f'  {"code model":18s} {"OK" if gguf else "not installed (optional, only for: code)"}')
+    print(f'  {"code model":18s} {"OK" if gguf else "MISSING  -> cvassist setup"}   needed for: code')
+    print(f'  {"code runtime":18s} {"OK" if download.llama_installed() else "MISSING  -> cvassist setup"}   needed for: code')
     if ok:
         import ask
         print('\nTest answer:', ask.answer('What is HOG? in one line').strip()[:150])
@@ -237,6 +276,8 @@ def main(argv=None):
     if args.command in (None, 'help'):
         print(HELP)
         return
+    if args.command not in ('setup', 'check'):
+        first_run()
     args.fn(args)
 
 

@@ -112,8 +112,9 @@ Correct Answer: B
 Answers come only from the knowledge base. A fact marked *CV fundamentals, not from the manual* is standard
 textbook knowledge; everything else cites the lab manual page.
 
-## Optional: the experimental `code` command
+## The experimental `code` command
 
-Needs `llama-cpp-python` and a code model in `models/qwen2.5-coder/` (the 1.5B model, 1.1 GB, gives about 55%;
-the 0.5B model is too weak). Install: `.venv\Scripts\python.exe -m pip install llama-cpp-python==0.3.36
---extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu`.
+`cvassist setup` (or the first command after install) downloads its model (Qwen2.5-Coder 1.5B, 1.1 GB) last, after
+the small models, and installs `llama-cpp-python` from prebuilt CPU wheels. If that download fails or you stop it
+with Ctrl+C, everything else still works; run `cvassist setup` again and it resumes. `cvassist code ...` also
+downloads the model itself if it is missing.
