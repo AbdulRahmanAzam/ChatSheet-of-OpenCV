@@ -1,0 +1,9 @@
+# sdist: only what the package needs
+prune work
+prune outputs
+prune models
+include work/*.py
+include outputs/cv_knowledge_base/search.py
+include outputs/cv_knowledge_base/knowledge.sqlite
+recursive-include outputs/cv_knowledge_base/records *.jsonl *.json
+recursive-include outputs/cv_knowledge_base/solutions *.py

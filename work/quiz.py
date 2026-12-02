@@ -110,7 +110,7 @@ def main(argv):
     items = load(argv[0])
     out = Path(next((a.split('=', 1)[1] for a in argv if a.startswith('--out=')), Path(argv[0]).with_suffix('.answers.md')))
     model = next((a.split('=', 1)[1] for a in argv if a.startswith('--model=')), None)
-    engine = Engine(model_dir=HERE.parent / 'models' / model) if model else Engine()
+    engine = Engine(model_dir=__import__('cvpaths').MODELS / model) if model else Engine()
     lines = [f'# Answer sheet: {Path(argv[0]).name}', '',
              'The engine saw only the question and options. "Evidence" is the knowledge-base fact it relied on.', '']
     graded = correct = 0

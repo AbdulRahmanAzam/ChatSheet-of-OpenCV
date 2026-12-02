@@ -68,7 +68,8 @@ def expand(q):
     return q + ' ' + ' '.join(extra)
 
 
-RERANKER_DIR = HERE.parent / 'models' / 'ms-marco-MiniLM-L-6-v2'
+from cvpaths import MODELS as _MODELS  # noqa: E402
+RERANKER_DIR = _MODELS / 'ms-marco-MiniLM-L-6-v2'
 
 
 class Reranker:

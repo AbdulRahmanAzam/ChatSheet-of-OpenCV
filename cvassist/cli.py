@@ -6,9 +6,10 @@
 from pathlib import Path
 import argparse, os, sys
 
-ROOT = Path(__file__).resolve().parent
-WORK = ROOT / 'work'
+PKG = Path(__file__).resolve().parent
+WORK = PKG / 'work' if (PKG / 'work').is_dir() else PKG.parent / 'work'   # pip install / repo checkout
 sys.path.insert(0, str(WORK))
+import cvpaths  # noqa: E402
 os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -24,6 +25,7 @@ COMMANDS
   plan     Full step-by-step plan for a task (every step: why, settings, code, warnings, manual facts)
   search   Look up topics in the knowledge base
   code     EXPERIMENTAL: write new code for a custom "write solve(img) that ..." question
+  setup    Download the model files (about 213 MB, once; also happens on first use)
   check    Check that this machine has everything installed
   help     Show this help
 
@@ -57,11 +59,31 @@ MCQ FORMAT (when pasting or in a file; one blank line between questions)
   Correct Answer: B          <- optional; if given, the sheet is marked right/wrong
 
 Run  cvassist <command> --help  for the options of one command.
-(Without the cvassist.bat shortcut use:  python cvassist.py <command> ...)
+(If the cvassist command is not found, use:  python -m cvassist <command> ...)
 """
 
 
+def ensure_models(names, required=True):
+    """Download missing model files on first use."""
+    from cvassist import download
+    if all(download.installed(cvpaths.MODELS, n) for n in names):
+        return True
+    ok = download.download(cvpaths.MODELS, names)
+    if not ok and required:
+        sys.exit('The model files are missing. Connect to the internet and run:  cvassist setup')
+    return ok
+
+
+def cmd_setup(a):
+    from cvassist import download
+    ok = download.download(cvpaths.MODELS, force=a.force)
+    print(('Models ready in ' if ok else 'Some downloads failed. Run  cvassist setup  again. Folder: ') + str(cvpaths.MODELS))
+    if not ok:
+        sys.exit(1)
+
+
 def cmd_ask(a):
+    ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
     import ask
     argv = [a.question] + (['--out=' + a.out] if a.out else []) + (['--detail'] if a.detail else [])
     ask.main(argv)
@@ -89,6 +111,7 @@ def cmd_mcq(a):
     source = ' '.join(a.text) if a.text else ''
     if source and Path(source).is_file():                       # a file of questions
         if a.out:
+            ensure_models(['nli-deberta-v3-base'])
             quiz.main([source, '--out=' + a.out] + (['--model=' + a.model] if a.model else []))
             return
         items = quiz.load(source)
@@ -97,6 +120,7 @@ def cmd_mcq(a):
         items = quiz.parse_text(text)
     if not items:
         sys.exit('No question with options found. Format:  Question?  A) ...  B) ...  C) ...  D) ...  (see: cvassist help)')
+    ensure_models(['nli-deberta-v3-base'])
     print('Loading the answer model ...', file=sys.stderr)
     quiz.answer_terminal(items)
 
@@ -108,7 +132,7 @@ def cmd_plan(a):
 
 
 def cmd_search(a):
-    sys.path.insert(0, str(ROOT / 'outputs' / 'cv_knowledge_base'))
+    sys.path.insert(0, str(cvpaths.KB))
     import search
     results = search.search(a.query, limit=a.limit)
     if not results:
@@ -122,7 +146,7 @@ def cmd_search(a):
 def cmd_code(a):
     import codegen
     if not (codegen.MODELS.exists() and any(codegen.MODELS.glob('*.gguf'))):
-        sys.exit('The code model is not installed (models/qwen2.5-coder/*.gguf). See HOW_TO_USE.md, section "Optional".')
+        sys.exit(f'The code model is not installed ({codegen.MODELS} / *.gguf). See HOW_TO_USE.md, section "Optional".')
     argv = [a.question] + (['--out=' + a.out] if a.out else []) + (['--model=' + a.model] if a.model else [])
     codegen.main(argv)
 
@@ -138,15 +162,16 @@ def cmd_check(a):
             print(f'  {mod:12s} {v:10s} {"WRONG VERSION, need " + need if bad else "OK"}')
             ok &= not bad
         except Exception as e:
-            print(f'  {mod:12s} MISSING  -> pip install -r requirements.txt'); ok = False
+            print(f'  {mod:12s} MISSING  -> pip install --upgrade cvassist'); ok = False
     for name, path, needed_for in [
-        ('knowledge base', ROOT / 'outputs' / 'cv_knowledge_base' / 'records' / 'facts.jsonl', 'everything'),
-        ('MCQ reader', ROOT / 'models' / 'nli-deberta-v3-base' / 'model_quint8_avx2.onnx', 'mcq'),
-        ('answer re-ranker', ROOT / 'models' / 'ms-marco-MiniLM-L-6-v2' / 'model_quantized.onnx', 'ask (better answers)'),
+        ('knowledge base', cvpaths.KB / 'records' / 'facts.jsonl', 'everything'),
+        ('MCQ reader', cvpaths.MODELS / 'nli-deberta-v3-base' / 'model_quint8_avx2.onnx', 'mcq'),
+        ('answer re-ranker', cvpaths.MODELS / 'ms-marco-MiniLM-L-6-v2' / 'model_quantized.onnx', 'ask (better answers)'),
     ]:
-        print(f'  {name:18s} {"OK" if path.exists() else "MISSING (" + str(path.relative_to(ROOT)) + ")"}   needed for: {needed_for}')
+        print(f'  {name:18s} {"OK" if path.exists() else "MISSING (" + str(path) + ")  -> cvassist setup"}   needed for: {needed_for}')
         ok &= path.exists()
-    gguf = list((ROOT / 'models' / 'qwen2.5-coder').glob('*.gguf')) if (ROOT / 'models' / 'qwen2.5-coder').exists() else []
+    code_dir = cvpaths.MODELS / 'qwen2.5-coder'
+    gguf = list(code_dir.glob('*.gguf')) if code_dir.exists() else []
     print(f'  {"code model":18s} {"OK" if gguf else "not installed (optional, only for: code)"}')
     if ok:
         import ask
@@ -199,6 +224,10 @@ def main(argv=None):
     s.add_argument('--out', help='save the code to this file')
     s.add_argument('--model', help=argparse.SUPPRESS)
     s.set_defaults(fn=cmd_code)
+
+    s = sub.add_parser('setup', help='download the model files (once)')
+    s.add_argument('--force', action='store_true', help='download again even if present')
+    s.set_defaults(fn=cmd_setup)
 
     s = sub.add_parser('check', help='check that this machine has everything installed')
     s.set_defaults(fn=cmd_check)

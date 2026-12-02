@@ -19,7 +19,8 @@ sys.path.insert(0, str(HERE))
 import mcq_answer as lex  # noqa: E402
 
 KB = lex.KB
-MODEL_DIR = HERE.parent / 'models' / 'nli-deberta-v3-base'   # chosen 2026-10-08: 27/40 hold-out, 0.24 GB
+from cvpaths import MODELS as _MODELS  # noqa: E402
+MODEL_DIR = _MODELS / 'nli-deberta-v3-base'   # chosen 2026-10-08: 27/40 hold-out, 0.24 GB
 
 SUPERSCRIPTS = str.maketrans({'²': '^2', '³': '^3', '−': '-', '–': '-', '—': '-', '×': 'x', '→': '->', 'σ': 'sigma',
                               'θ': 'theta', 'ρ': 'rho', '∞': 'inf', '’': "'", '‘': "'", '“': '"', '”': '"',
@@ -259,7 +260,7 @@ def main(argv):
     path = Path(argv[0])
     model = next((a.split('=', 1)[1] for a in argv if a.startswith('--model=')), None)
     engine = Engine(use_nli='--no-nli' not in argv, use_triples='--no-triples' not in argv,
-                    model_dir=HERE.parent / 'models' / model if model else MODEL_DIR)
+                    model_dir=_MODELS / model if model else MODEL_DIR)
     rows = [l.split('|') for l in path.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
     correct, by_layer, wrong = 0, {}, []
     for n, (section, q, *opts, key) in enumerate(rows, 1):

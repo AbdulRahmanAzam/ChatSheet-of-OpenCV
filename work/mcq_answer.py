@@ -14,7 +14,8 @@ from collections import Counter
 
 import numpy as np
 
-KB = Path(__file__).resolve().parents[1] / 'outputs' / 'cv_knowledge_base'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cvpaths import KB  # noqa: E402
 STOP = set('the an is are of to for and or in on it by be as at with from this that which what into its can each '
            'used use using only often typically usually also'.split())
 

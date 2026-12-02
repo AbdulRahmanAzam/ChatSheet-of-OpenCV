@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import planner  # noqa: E402
 
-MODELS = HERE.parent / 'models' / 'qwen2.5-coder'
+from cvpaths import MODELS as _MODELS  # noqa: E402
+MODELS = _MODELS / 'qwen2.5-coder'
 DEFAULT_MODEL = next((m for m in ('qwen2.5-coder-1.5b-instruct-q4_k_m.gguf', 'qwen2.5-coder-0.5b-instruct-q4_k_m.gguf')
                       if (MODELS / m).exists()), 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf')   # 1.5B: 11/20, 0.5B: 3/20
 ALLOWED_IMPORTS = {'cv2', 'numpy', 'matplotlib', 'matplotlib.pyplot', 'math'}

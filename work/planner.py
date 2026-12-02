@@ -21,7 +21,7 @@ from plan_steps import S as STEPS  # noqa: E402
 from plan_recipes import (R as RECIPES, SLOTS, OPTIONAL, VIDEO_CUES, COLORS, TOPIC_TO_RECIPE, RECIPE_TASKS,  # noqa: E402
                           BASIC_OPS, DETECT_VERBS)
 
-KB = HERE.parent / 'outputs' / 'cv_knowledge_base'
+from cvpaths import KB  # noqa: E402
 TOPICS = {t['id']: t for t in map(json.loads, (KB / 'records' / 'topics.jsonl').read_text(encoding='utf-8').splitlines()) if t}
 
 # Variables each input kind provides to run(...)

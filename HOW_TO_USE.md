@@ -15,7 +15,7 @@ cvassist help
 It lists every command with examples. For the options of one command: `cvassist ask --help`.
 
 > In **PowerShell** type `.\cvassist` instead of `cvassist` (PowerShell does not run files from the current
-> folder by name). In **cmd** plain `cvassist` works. Anywhere: `python cvassist.py help`.
+> folder by name). In **cmd** plain `cvassist` works. Anywhere: `python -m cvassist help`.
 
 ## Setup on a new computer (once)
 
@@ -29,7 +29,7 @@ It lists every command with examples. For the options of one command: `cvassist 
    .venv/bin/python -m pip install -r requirements.txt                (macOS / Linux)
    ```
 
-4. Check everything: `cvassist check` (on macOS / Linux: `.venv/bin/python cvassist.py check`).
+4. Check everything: `cvassist check` (on macOS / Linux: `.venv/bin/python -m cvassist check`).
    Every line should say OK; it ends with "All set."
 
 Needed in `models/`: `nli-deberta-v3-base` (MCQs, 0.24 GB) and `ms-marco-MiniLM-L-6-v2` (better answers, 23 MB).
