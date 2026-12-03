@@ -47,6 +47,8 @@ OpenCV must be version 4.x (`check` warns if it is not).
 | `recipe` | Focused tested script for one operation (YOLOv3, SSD, RetinaNet, Faster R-CNN, pose, calibration, undistort, SfM, COLMAP, HSV mask, Hough, SIFT/ORB, LBP/HOG/GLCM, k-means, siamese, ...) | `cvassist recipe`, `cvassist recipe retinanet --save` |
 | `manual` | The lab manual text word for word (Labs 01, 03-09): one section, a whole lab, or the contents | `cvassist manual "camera calibration"`, `cvassist manual --lab 8`, `cvassist manual` |
 | `code` | EXPERIMENTAL new code for a custom question | `cvassist code "Write solve(img) that returns the number of coins"` |
+| `chat` | Interactive mode: question after question, follow-ups remembered (`/code`, `/new`, `/history`, `/exit`) | `cvassist chat` |
+| `new` / `history` | Start a fresh conversation / list the current one | `cvassist new`, `cvassist history` |
 | `check` | Is this machine set up correctly? | `cvassist check` |
 
 `ask` and `plan` recognise a lab task ("lab 5 task 7", or its wording) and single operations ("run SSD on an image")
@@ -54,6 +56,30 @@ by themselves and answer with the tested script.
 
 Add `--out file.md` to `ask`, `mcq`, `plan`, `lab` or `recipe` to save the answer to a file (open it in VS Code and press
 Ctrl+Shift+V to read it formatted).
+
+## Follow-up questions (conversation memory)
+
+`ask`, `code`, `lab`, `recipe` and `chat` remember the conversation, so you can refer back to the previous answer:
+
+```bash
+cvassist ask "What is Otsu thresholding?"
+cvassist ask "how does it choose the threshold?"     # "it" = Otsu thresholding
+cvassist ask "in one line"                            # the previous question again, in a new format
+cvassist lab L05-T07
+cvassist ask "also print the area of every coin"      # the code model changes the lab script
+cvassist ask "it gives an error: ..."                 # fixes the previous code
+cvassist new                                          # forget everything and start fresh
+```
+
+- The conversation lasts until `cvassist new` (or `--new` on a command), or until it has been idle for 2 hours
+  (set `CVASSIST_SESSION_IDLE` to another number of minutes). It is stored in `session.json` in the cvassist cache
+  folder; `cvassist history` lists it.
+- Every follow-up answer starts with a line showing how it was understood, e.g.
+  `Follow-up about "Otsu thresholding": understood as "how does Otsu thresholding choose the threshold?"`.
+- A question that stands on its own is answered on its own: a follow-up needs a sign such as "it", "its", "them",
+  "also", "now", "instead", "in one line", or an error message. Add `--no-context` to ignore the conversation.
+- Code changes use the code model (`cvassist setup`). The changed code is run on a synthetic input (a short function)
+  or a synthetic test image (a whole lab script) before it is shown; a change to a long lab script takes 1-3 minutes.
 
 ## Writing `ask` questions
 
@@ -118,6 +144,8 @@ Correct Answer: B
 | lab tasks recognised from a student's rewording | 67/70 on a hold-out written before the matcher (0 wrong task; the other 3 get a correct answer: the affine-solve recipe, the k-means recipe with a pointer to L05-T09, and a theory answer) |
 | single-operation requests ("run SSD", "calibrate a camera") | 33/34 on a frozen hold-out (34/34 after a general fix for "how do I ... give me code" questions) (was about 12/41 before the recipes); the code of 40 small requests across all manuals runs without errors |
 | lab solution scripts | all 55 run without errors on test inputs (Labs 08-09 need `pip install torch torchvision ultralytics`); 56 recipe scripts tested the same way; small code requests: 40/40 + 15/15 run without errors, 11 later requests on the newest recipes 7/11 routed right before the strong-overlap rule, 10/11 after (COLMAP recipe falls back to pycolmap when the colmap program is missing; selective search has its own NumPy version when OpenCV contrib lacks it) |
+| follow-up questions | type recognised: 20/20 on the dev conversations, 18/20 on a frozen hold-out (19/20 when first scored, before the rules were made stricter); 0/305 standalone questions from the other test files wrongly treated as follow-ups when asked one after another (34% before the stricter rules) |
+| follow-up code changes | 4/4 dev, 3/4 frozen hold-out (code model changes the previous function and the result is checked) |
 | `code` (experimental) | 13/18 (72%) fully correct on a frozen hold-out of new tasks (10/18 before the 0.3.1 retrieval: tested recipe code as an example plus a checklist of OpenCV usage rules after the task); 15/20 on the first task set (11/20 before; that set was used while building the retrieval): always test the code |
 
 Answers come only from the knowledge base. A fact marked *CV fundamentals, not from the manual* is standard

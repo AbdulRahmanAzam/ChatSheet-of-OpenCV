@@ -51,11 +51,14 @@ def auto_fix(code):
 _LLM = {}
 
 
-def llm(model=DEFAULT_MODEL):
-    if model not in _LLM:
+def llm(model=DEFAULT_MODEL, n_ctx=4096):
+    """4096 tokens for new code (the measured setting); revise() asks for 8192 only when a long script must fit."""
+    key = (model, n_ctx)
+    if key not in _LLM:
         from llama_cpp import Llama
-        _LLM[model] = Llama(model_path=str(MODELS / model), n_ctx=4096, n_threads=None, verbose=False, seed=0)
-    return _LLM[model]
+        _LLM.clear()                                  # one copy in memory at a time
+        _LLM[key] = Llama(model_path=str(MODELS / model), n_ctx=n_ctx, n_threads=None, verbose=False, seed=0)
+    return _LLM[key]
 
 
 # ---------------------------------------------------------------- 1. context from the plan and the KB
@@ -143,8 +146,10 @@ def uint8_subtraction(tree, args):
     return False
 
 
-def static_check(code, fname, args):
-    """Problems found without running the code (empty list = fine)."""
+def static_check(code, fname, args, allowed=None):
+    """Problems found without running the code (empty list = fine). allowed: importable modules
+    (default ALLOWED_IMPORTS; revise() also allows what the code being changed already imported)."""
+    allowed = ALLOWED_IMPORTS if allowed is None else allowed
     import cv2, numpy
     try:
         tree = ast.parse(code)
@@ -154,11 +159,11 @@ def static_check(code, fname, args):
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for a in node.names:
-                if a.name not in ALLOWED_IMPORTS:
+                if a.name not in allowed and a.name.split('.')[0] not in allowed:
                     problems.append(f'import {a.name} is not allowed; use only cv2, numpy, math')
                 aliases[a.asname or a.name] = a.name
         elif isinstance(node, ast.ImportFrom):
-            if (node.module or '') not in ALLOWED_IMPORTS:
+            if (node.module or '') not in allowed and (node.module or '').split('.')[0] not in allowed:
                 problems.append(f'from {node.module} import ... is not allowed; use only cv2, numpy, math')
         elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
             mod = aliases.get(node.value.id)
@@ -254,6 +259,143 @@ def generate(question, model=DEFAULT_MODEL, use_context=True, repair=3, max_toke
     return dict(code=fallback if plan else code, ok=False, attempts=1 + repair, log=log,
                 source='planner fallback' if plan else 'generated (unverified)', seconds=round(time.time() - t0, 1),
                 last_generated=code)
+
+
+# ---------------------------------------------------------------- follow-up: change existing code
+REVISE_SYSTEM = ('You are an expert OpenCV programmer. You change existing Python code exactly as the user asks and keep '
+                 'everything else as it is (same imports, same function names and arguments, same style). Reply with '
+                 'ONE ```python code block containing the full updated code, then one short line saying what changed.')
+
+
+def _imports(tree):
+    names = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            names |= {a.name for a in n.names} | {a.name.split('.')[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.module:
+            names |= {n.module, n.module.split('.')[0]}
+    return names
+
+
+def _target(code, question=''):
+    """(function name, argument names) to probe after a change: the function the original question asked for,
+    else the only top-level function of a short solution. (None, []) for a whole script (checked statically only)."""
+    fname, args = wanted_function(question) if question else (None, [])
+    try:
+        defs = [n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef)]
+    except SyntaxError:
+        return None, []
+    if fname and any(d.name == fname for d in defs):
+        return fname, args
+    reads_files = re.search(r'sys\.argv|imread\(|VideoCapture\(', code)
+    if len(defs) == 1 and not reads_files:
+        return defs[0].name, [a.arg for a in defs[0].args.args]
+    return None, []
+
+
+def repair_message(error, code):
+    """The error, plus the usage rules for the functions on the failing line (the model tends to resend the same
+    code when it only sees the error)."""
+    msg = 'That code fails:\n' + error + '\n'
+    m = re.search(r'line (\d+)', error)
+    lines = code.splitlines()
+    if m and 0 < int(m.group(1)) <= len(lines):
+        line = lines[int(m.group(1)) - 1]
+        # the failing line and the lines that made its variables (e.g. the HoughLinesP call before the unpacking)
+        names = set(re.findall(r'[A-Za-z_]\w*', line))
+        near = [l for l in lines[:int(m.group(1))] if any(re.match(r'\s*' + re.escape(n) + r'\s*=', l) for n in names)]
+        try:
+            src = '\n'.join(near + [line])
+            hints = code_context.pick_notes(src, src, k=3)
+        except Exception:
+            hints = []
+        msg += 'The failing line: `' + line.strip() + '`\n'
+        if hints:
+            msg += 'Relevant rules:\n' + '\n'.join('- ' + h['note'] for h in hints) + '\n'
+    return msg + 'Fix it. Reply with the full corrected code.'
+
+
+def revise(code, request, question='', earlier=(), model=DEFAULT_MODEL, repair=3):
+    """Change `code` as `request` asks (a follow-up such as "also return the area" or an error message).
+    Returns dict(code, ok, attempts, log, seconds, summary, changed, checked)."""
+    t0 = time.time()
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        tree = ast.parse('')
+    allowed = ALLOWED_IMPORTS | _imports(tree)
+    fname, args = _target(code, question)
+    # a whole script (reads an image path) is run on a synthetic image, but only if the original runs that way
+    script_run = fname is None and run_script(code) == ''
+    try:
+        rules = code_context.rules(request, code, existing=True)
+    except Exception:
+        rules = ''
+    hist = ''.join(f'- {e}\n' for e in list(earlier)[-4:])
+    user = (f'Current code:\n```python\n{code}\n```\n\n' + (f'Earlier requests in this conversation:\n{hist}\n' if hist else '')
+            + f'Change request:\n{request.strip()}\n' + ('\n' + rules if rules else ''))
+    messages = [{'role': 'system', 'content': REVISE_SYSTEM}, {'role': 'user', 'content': user}]
+    m = llm(model)
+    n_code = len(m.tokenize(code.encode('utf-8')))
+    max_tokens = min(4000, int(n_code * 1.4) + 400)
+    if 2 * n_code + 1500 > 4096:                      # long lab script: prompt + full rewrite need more room
+        m = llm(model, 8192)
+    log, new, reply = [], code, ''
+    for attempt in range(1 + repair):
+        out = m.create_chat_completion(messages=messages, temperature=0.0 if attempt == 0 else 0.3,
+                                       max_tokens=max_tokens, seed=attempt)
+        reply = out['choices'][0]['message']['content']
+        new = auto_fix(extract_code(reply))
+        problems = static_check(new, fname, args, allowed)
+        if not problems and new.strip() == code.strip():
+            problems = ['the code is unchanged; make the requested change']
+        if not problems and re.search(r'=\s*\.\.\.|\(\s*\.\.\.\s*\)|,\s*\.\.\.\s*[,)]', new):
+            problems = ['the code contains "..." placeholders; write real values']
+        if problems:
+            error = '\n'.join(problems)
+        elif fname:
+            error = run_check(new, fname, args)
+        else:
+            error = run_script(new) if script_run else ''
+        log.append(error or 'passed')
+        if not error:
+            break
+        if attempt < repair:
+            messages += [{'role': 'assistant', 'content': f'```python\n{new}\n```'},
+                         {'role': 'user', 'content': repair_message(error, new)}]
+    import difflib
+    diff = [l for l in difflib.unified_diff(code.splitlines(), new.splitlines(), lineterm='', n=0)
+            if l[:1] in '+-' and not l.startswith(('+++', '---'))]
+    tail = reply.split('```')[-1].strip().splitlines()
+    checked = ('ran on a synthetic input' if fname else
+               'the script ran on a synthetic test image' if script_run else
+               'syntax and OpenCV names only (the script needs your own files to run)')
+    return dict(code=new, ok=log[-1] == 'passed', attempts=len(log), log=log, seconds=round(time.time() - t0, 1),
+                summary=tail[0][:200] if tail else '', changed=diff, checked=checked)
+
+
+def run_script(code, timeout=90):
+    """Run a whole script as `python answer.py test.png` on a synthetic image (no windows: MPLBACKEND=Agg,
+    imshow/waitKey disabled). Returns error text, or '' when it exits normally."""
+    import os
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, 'answer.py').write_text(code, encoding='utf-8')
+        Path(d, 'make.py').write_text(PROBE.split('ns = {}')[0] + '\ncv2.imwrite("test.png", picture(480, 640))\n',
+                                      encoding='utf-8')
+        Path(d, 'sitecustomize.py').write_text('import cv2\ncv2.imshow = lambda *a, **k: None\n'
+                                               'cv2.waitKey = lambda *a, **k: -1\n', encoding='utf-8')
+        env = dict(os.environ, MPLBACKEND='Agg', PYTHONPATH=d)
+        try:
+            subprocess.run([sys.executable, 'make.py'], cwd=d, capture_output=True, timeout=60)
+            r = subprocess.run([sys.executable, 'answer.py', 'test.png'], cwd=d, capture_output=True, text=True,
+                               timeout=timeout, env=env)
+        except subprocess.TimeoutExpired:
+            return f'the script did not finish within {timeout} s'
+    if r.returncode == 0:
+        return ''
+    lines = [l for l in r.stderr.strip().splitlines() if l.strip() and 'Warning' not in l]
+    where = [l.strip() for l in lines if 'answer.py' in l]
+    return (where[-1] + '\n' if where else '') + (lines[-1] if lines else f'exit code {r.returncode}')
 
 
 def main(argv):

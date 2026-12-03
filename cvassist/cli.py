@@ -27,7 +27,10 @@ COMMANDS
   lab      The course lab tasks: list them, or one task with its complete tested solution (--save)
   recipe   Focused tested scripts for one operation: yolov3, ssd, retinanet, pose, calibrate ... (--save)
   manual   Read the lab manuals (Labs 01, 03-09) word for word: one section, a whole lab, or the contents
-  code    EXPERIMENTAL: write new code for a custom "write solve(img) that ..." question
+  code     EXPERIMENTAL: write new code for a custom "write solve(img) that ..." question
+  chat     Interactive mode: ask question after question; follow-ups use the earlier answers
+  new      Start a fresh conversation (forget the earlier questions and answers)
+  history  Show the questions of the current conversation
   setup    Download the model files once (also happens on first use), smallest first:
              answer re-ranker 16 MB, MCQ reader 197 MB, code model 1.1 GB
            A download that fails or is stopped (Ctrl+C) is resumed next time; the others still work.
@@ -54,6 +57,14 @@ EXAMPLES
   cvassist manual --lab 9                     (the whole Lab 09 manual)
   cvassist manual                             (contents of every manual)
   cvassist check
+
+FOLLOW-UP QUESTIONS (the conversation is remembered until  cvassist new  or 2 hours idle)
+  cvassist ask "What is Otsu thresholding?"
+  cvassist ask "how does it choose the threshold?"        (about Otsu: "it" = the previous subject)
+  cvassist ask "in one line"                              (the previous question again, new format)
+  cvassist lab L05-T07   then   cvassist ask "also print the area of every coin"   (changes that code)
+  cvassist ask "it gives an error: ..."                   (fixes the previous code)
+  Code changes use the code model (cvassist setup). Add --new to start fresh, --no-context to ignore the past.
 
 HOW TO PHRASE AN ASK QUESTION
   Theory question  -> starts with what / why / how / explain / define / difference ...
@@ -113,22 +124,87 @@ def full_setup(force=False):
 def first_run():
     """On the very first command after pip install, fetch everything once (pip itself cannot download models)."""
     if not (cvpaths.MODELS / SETUP_MARK).exists():
+        fix_path()
         print('First run: downloading the model files (one time). Press Ctrl+C to skip the current download; '
               'it resumes next time with  cvassist setup.\n', file=sys.stderr)
         full_setup()
         print(file=sys.stderr)
 
 
+def fix_path():
+    """Put the cvassist command on PATH (pip cannot do it during install)."""
+    try:
+        from cvassist import pathfix
+        msg = pathfix.ensure_on_path()
+    except Exception as e:
+        msg = f'(could not check PATH: {e})'
+    if msg:
+        print('
+' + msg + '
+', file=sys.stderr)
+
+
 def cmd_setup(a):
-    if not full_setup(force=a.force):
+    fix_path()
+    ok = full_setup(force=a.force)
+    fix_path()
+    if not ok:
         sys.exit(1)
+
+
+def ensure_code_model():
+    """Download the code model and install its runtime when missing. True when `code` can run."""
+    from cvassist import download
+    qwen = cvpaths.MODELS / 'qwen2.5-coder'
+    if not (qwen.exists() and any(qwen.glob('*.gguf'))):
+        download.download(cvpaths.MODELS, ['qwen2.5-coder'])
+    if not (qwen.exists() and any(qwen.glob('*.gguf'))):
+        print('The code model is not downloaded yet. Run  cvassist setup  (it resumes where it stopped).', file=sys.stderr)
+        return False
+    if not download.install_llama():
+        print('The code model needs llama-cpp-python, which could not be installed on this system.', file=sys.stderr)
+        return False
+    return True
+
+
+def emit(text, out, label='answer'):
+    if out:
+        Path(out).write_text(text, encoding='utf-8')
+        print(f'{label} ->', out)
+    else:
+        print(text)
+
+
+def start_fresh(a):
+    if getattr(a, 'new', False):
+        import session
+        session.new()
 
 
 def cmd_ask(a):
     ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
-    import ask
-    argv = [a.question] + (['--out=' + a.out] if a.out else []) + (['--detail'] if a.detail else [])
-    ask.main(argv)
+    import converse
+    start_fresh(a)
+    q = Path(a.question).read_text(encoding='utf-8') if Path(a.question).is_file() else a.question
+    emit(converse.ask(q, detail=a.detail, use_context=not a.no_context, ensure_code=ensure_code_model), a.out)
+
+
+def cmd_new(a):
+    import session
+    session.new()
+    print('Fresh conversation started: the next question will not use the earlier ones.')
+
+
+def cmd_history(a):
+    import converse
+    print(converse.history())
+
+
+def cmd_chat(a):
+    ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
+    import converse
+    start_fresh(a)
+    converse.chat(ensure_code=ensure_code_model)
 
 
 def read_pasted():
@@ -210,6 +286,8 @@ def cmd_lab(a):
     if rec is None:
         sys.exit('No lab task matches. Run  cvassist lab  for the list (ids like L05-T03, or "5 3").')
     text = labtasks.answer(rec, words)
+    import converse
+    converse.record('lab', words, rec, text)
     if a.out:
         Path(a.out).write_text(text, encoding='utf-8')
         print('answer ->', a.out)
@@ -236,6 +314,8 @@ def cmd_recipe(a):
     if rec is None:
         sys.exit('No recipe matches. Run  cvassist recipe  for the list.')
     text = recipes.answer(rec, '' if recipes.by_id(words) else words)
+    import converse
+    converse.record('recipe', words, rec, text)
     if a.out:
         Path(a.out).write_text(text, encoding='utf-8')
         print('answer ->', a.out)
@@ -270,17 +350,16 @@ def cmd_manual(a):
 
 
 def cmd_code(a):
-    from cvassist import download
-    qwen = cvpaths.MODELS / 'qwen2.5-coder'
-    if not (qwen.exists() and any(qwen.glob('*.gguf'))):
-        download.download(cvpaths.MODELS, ['qwen2.5-coder'])
-    if not any(qwen.glob('*.gguf')):
-        sys.exit('The code model is not downloaded yet. Run  cvassist setup  (it resumes where it stopped).')
-    if not download.install_llama():
-        sys.exit('The code command needs llama-cpp-python, which could not be installed on this system.')
-    import codegen
-    argv = [a.question] + (['--out=' + a.out] if a.out else []) + (['--model=' + a.model] if a.model else [])
-    codegen.main(argv)
+    if not ensure_code_model():
+        sys.exit(1)
+    if a.model:                                   # benchmarking another model file: no conversation memory
+        import codegen
+        codegen.main([a.question] + (['--out=' + a.out] if a.out else []) + ['--model=' + a.model])
+        return
+    import converse
+    start_fresh(a)
+    q = Path(a.question).read_text(encoding='utf-8') if Path(a.question).is_file() else a.question
+    emit(converse.code(q, use_context=not a.no_context), a.out, 'code')
 
 
 def cmd_check(a):
@@ -325,6 +404,8 @@ def main(argv=None):
     s.add_argument('question', help='the question in quotes, or a .txt file containing it')
     s.add_argument('--out', help='save the answer to this file (e.g. answer.md) instead of printing it')
     s.add_argument('--detail', action='store_true', help='tasks: full plan with settings, warnings and manual facts per step')
+    s.add_argument('--new', action='store_true', help='start a fresh conversation first (forget earlier questions)')
+    s.add_argument('--no-context', action='store_true', help='answer this question on its own, ignoring earlier ones')
     s.set_defaults(fn=cmd_ask)
 
     s = sub.add_parser('mcq', help='answer multiple-choice questions (typed, pasted or from a file)',
@@ -377,11 +458,27 @@ def main(argv=None):
     s = sub.add_parser('code', help='EXPERIMENTAL: new code for a custom question (needs the optional code model)',
                        description='Writes code for a question like: Write solve(img) that ... returns ... . The code is '
                                    'checked and repaired; if it still fails, the tested planner script is shown instead. '
-                                   'About 55%% of custom tasks come out fully correct: always test the code.')
+                                   'About 70%% of new custom tasks come out fully correct: always test the code. A '
+                                   'follow-up like "also return the area" changes the previous code.')
     s.add_argument('question')
     s.add_argument('--out', help='save the code to this file')
+    s.add_argument('--new', action='store_true', help='start a fresh conversation first')
+    s.add_argument('--no-context', action='store_true', help='write new code, ignoring the earlier conversation')
     s.add_argument('--model', help=argparse.SUPPRESS)
     s.set_defaults(fn=cmd_code)
+
+    s = sub.add_parser('chat', help='interactive mode: question after question, follow-ups remembered',
+                       description='Type questions one after another. Follow-ups ("how does it work?", "in one line", '
+                                   '"also print the area") use the earlier questions and answers. /code <question> '
+                                   'writes new code, /new starts fresh, /history lists the conversation, /exit quits.')
+    s.add_argument('--new', action='store_true', help='start a fresh conversation first')
+    s.set_defaults(fn=cmd_chat)
+
+    s = sub.add_parser('new', help='start a fresh conversation (forget earlier questions and answers)')
+    s.set_defaults(fn=cmd_new)
+
+    s = sub.add_parser('history', help='show the questions of the current conversation')
+    s.set_defaults(fn=cmd_history)
 
     s = sub.add_parser('setup', help='download the model files (once)')
     s.add_argument('--force', action='store_true', help='download again even if present')
@@ -395,7 +492,7 @@ def main(argv=None):
     if args.command in (None, 'help'):
         print(HELP)
         return
-    if args.command not in ('setup', 'check'):
+    if args.command not in ('setup', 'check', 'new', 'history'):
         first_run()
     args.fn(args)
 

@@ -106,10 +106,15 @@ def example(question):
             f"```python\n{logic}\n```\n"), logic
 
 
-def rules(question, code=''):
+def rules(question, code='', existing=False):
     """Checklist of the matching usage rules. The prompt puts it AFTER the task: a small model follows the text
-    it read last, and otherwise copies the reference code even where it contradicts the task."""
+    it read last, and otherwise copies the reference code even where it contradicts the task.
+    existing=True (changing code that already works): only rules about functions the code uses or the request
+    names, so a word like "coin" does not pull in a different method (HoughCircles into a watershed script)."""
     ns = pick_notes(question, code)
+    if existing:
+        ns = [n for n in ns if not n['funcs']
+              or any(re.search(r'\b' + re.escape(f) + r'\b', code + '\n' + question) for f in n['funcs'])]
     return ('Rules to check your code against (they override the reference code):\n'
             + '\n'.join('- ' + n['note'] for n in ns) + '\n') if ns else ''
 

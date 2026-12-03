@@ -30,15 +30,16 @@ N = [
      'Most functions (threshold, Canny, equalizeHist, calcHist on one channel, goodFeaturesToTrack, HoughCircles) '
      'want a single-channel uint8 image: gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY).'),
     ('count_white', 'count number white nonzero pixels', 'countNonZero',
-     'Number of white (non-zero) pixels in a mask: int(np.count_nonzero(mask)) or cv.countNonZero(mask). np.sum(mask) '
-     'is wrong: it adds 255 for every white pixel.'),
+     'Number of white (non-zero) pixels in a mask: int(np.count_nonzero(mask)). cv.countNonZero(mask) only accepts a '
+     'single-channel uint8 image, NOT a boolean array: for a condition such as labels == i use '
+     'int(np.count_nonzero(labels == i)). np.sum(mask) is wrong: it adds 255 for every white pixel.'),
     ('percent','percentage percent fraction proportion', '',
      'Percentage of pixels = 100.0 * np.count_nonzero(mask) / mask.size (mask.size = height * width for a 2-D mask).'),
     ('return_dict', 'dict dictionary keys', '',
      'When the task asks for a dict, return a dict with exactly the key names written in the task, e.g. '
      'return {"count": int(n), "area": float(a)}. Convert numpy numbers with int() or float().'),
     # ---- geometric transforms
-    ('rotate', 'rotate rotation clockwise counterclockwise anticlockwise 90 180 degrees', 'rotate getRotationMatrix2D',
+    ('rotate', 'rotate rotation clockwise counterclockwise anticlockwise', 'rotate getRotationMatrix2D',
      'For 90/180 degree turns use cv.rotate(img, cv.ROTATE_90_CLOCKWISE), cv.ROTATE_90_COUNTERCLOCKWISE or '
      'cv.ROTATE_180 (no cropping, size becomes (w, h)). In cv.getRotationMatrix2D(center, angle, scale) a POSITIVE '
      'angle rotates COUNTER-clockwise.'),
@@ -118,15 +119,17 @@ N = [
     # ---- lines, circles, corners
     ('houghlinesp', 'line lines segment segments hough horizontal vertical longest length', 'HoughLinesP',
      'segs = cv.HoughLinesP(edges, 1, np.pi / 180, 50, minLineLength=30, maxLineGap=10) returns None when nothing '
-     'is found, else shape (N, 1, 4) of x1, y1, x2, y2. Length = np.hypot(x2 - x1, y2 - y1). Angle = '
+     'is found, else shape (N, 1, 4). Flatten it before looping: for x1, y1, x2, y2 in segs.reshape(-1, 4). '
+     'Length = np.hypot(x2 - x1, y2 - y1). Angle = '
      'abs(np.degrees(np.arctan2(y2 - y1, x2 - x1))): near 0 or 180 is horizontal, near 90 is vertical.'),
     ('houghcircles', 'circle circles coin coins round radius hough', 'HoughCircles',
-     'c = cv.HoughCircles(cv.GaussianBlur(gray, (9, 9), 2), cv.HOUGH_GRADIENT, dp=1, minDist=2 * min_radius, '
-     'param1=100, param2=30, minRadius=..., maxRadius=...) returns None or shape (1, N, 3) of x, y, r. Lower param2 '
-     'finds more circles; count = c.shape[1].'),
+     'c = cv.HoughCircles(cv.GaussianBlur(gray, (9, 9), 2), cv.HOUGH_GRADIENT, dp=1, minDist=40, '
+     'param1=100, param2=30, minRadius=15, maxRadius=80) returns None or shape (1, N, 3). Take circles = c[0] '
+     '(shape (N, 3): x, y, r); count = len(circles), largest radius = float(circles[:, 2].max()). Lower param2 finds '
+     'more circles.'),
     ('corners', 'corner corners harris shi-tomasi good features', 'goodFeaturesToTrack cornerHarris',
      'pts = cv.goodFeaturesToTrack(gray, maxCorners=100, qualityLevel=0.01, minDistance=10) returns None or shape '
-     '(N, 1, 2) float32. cv.cornerHarris(np.float32(gray), 2, 3, 0.04) returns a response map; threshold it at '
+     '(N, 1, 2) float32: pts.reshape(-1, 2) gives (N, 2) of x, y. cv.cornerHarris(np.float32(gray), 2, 3, 0.04) returns a response map; threshold it at '
      '0.01 * max.'),
     # ---- features
     ('sift', 'sift feature features keypoint keypoints descriptor matching ratio', 'SIFT_create knnMatch',

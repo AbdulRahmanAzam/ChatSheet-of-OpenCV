@@ -1,0 +1,65 @@
+# Follow-up conversations (DEV: may be used while building work/session.py).
+# Each block: one or more "T:" turns asked first, then "F: follow-up | expected type | words".
+# Types: style (same question, new format), topic (question about the previous subject),
+#        code (change the previous code), new (unrelated: must NOT use the session).
+# words: the follow-up's answer must contain at least one of them (comma separated, case ignored); "-" = no check.
+
+T: What is Otsu thresholding?
+F: how does it choose the threshold value? | topic | otsu, variance
+
+T: Explain Canny edge detection
+F: explain it in one line | style | canny, edge
+
+T: What is HOG?
+F: give me the code for it | style | hog, ```python
+
+T: Why do we blur before Canny edge detection?
+F: what about the median filter instead? | topic | median
+
+T: run yolov3 on an image
+F: make it draw only the boxes with confidence above 0.7 | code | -
+
+T: What is the ratio test in SIFT matching?
+F: what is a good value for it? | topic | 0.7, 0.75, 0.8, ratio
+
+T: lab 5 task 7
+F: change it so it also prints the area of every coin | code | -
+
+T: What is the difference between erosion and dilation?
+F: what is opening then? | topic | opening
+
+T: Explain watershed segmentation
+F: in 3 points | style | watershed
+
+T: What is camera calibration?
+F: What is non-maximum suppression in object detection? | new | suppression, overlap, iou
+
+T: What is a homography?
+F: how many point pairs do I need to compute it? | topic | 4, four
+
+T: Detect lane markings on the road using Hough lines
+F: also make the lines thicker and draw them in green | code | -
+
+T: What does RANSAC do?
+F: why is it robust? | topic | outlier, inlier
+
+T: What is k-means clustering in image segmentation?
+F: how do I choose k? | topic | k, cluster
+
+T: Explain the Sobel operator
+F: more detail please | style | sobel
+
+T: What is YOLO?
+F: how is it different from SSD? | topic | ssd
+
+T: How does SIFT achieve scale invariance?
+F: What is histogram equalization? | new | histogram, equaliz
+
+T: Write code to calibrate a camera using checkerboard images
+F: it gives an error: findChessboardCorners returns False for all images | code | -
+
+T: What is a Gabor filter?
+F: and what are its parameters? | topic | wavelength, orientation, sigma, theta, lambda
+
+T: What is LBP texture descriptor?
+F: briefly | style | lbp, binary

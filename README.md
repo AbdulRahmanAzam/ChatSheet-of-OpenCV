@@ -14,7 +14,16 @@ cvassist setup        # downloads the model files once; also happens on the firs
 cvassist check
 ```
 
-If the `cvassist` command is not found, use `python -m cvassist <command>` instead.
+If Windows says `cvassist` is "not recognized", pip put the command in a folder that is not on PATH (common with
+user installs, the Microsoft Store Python and uv Pythons). Run this once instead:
+
+```bash
+python -m cvassist setup
+```
+
+It adds that folder to your user PATH and downloads the models; open a new terminal and `cvassist` works.
+(`python -m cvassist <command>` always works too. `uv tool install cvassist` or `pipx install cvassist` also put the
+command on PATH.)
 
 pip cannot download models during install, so the first `cvassist` command (or `cvassist setup`) fetches them,
 one by one, smallest first:
@@ -65,6 +74,16 @@ cvassist search "ratio test"
 cvassist lab                      # every lab task (Labs 01-09); cvassist lab L09-T02 --save = tested solution
 cvassist recipe                   # focused tested scripts: yolov3, ssd, retinanet, pose, calibrate, ...
 cvassist ask "run yolov3 on an image"   # picks the lab task or focused script by itself
+```
+
+Follow-up questions use the earlier ones, until `cvassist new` (or 2 hours idle):
+
+```bash
+cvassist ask "What is Otsu thresholding?"
+cvassist ask "how does it choose the threshold?"   # "it" = Otsu thresholding
+cvassist lab L05-T07
+cvassist ask "also print the area of every coin"   # changes that script (code model)
+cvassist chat                                      # interactive: question after question
 ```
 
 

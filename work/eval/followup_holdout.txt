@@ -1,0 +1,62 @@
+# FROZEN follow-up hold-out (written 2026-12-03 before work/session.py; never tune on it).
+# Same format as followup_dev.txt.
+
+T: What is adaptive thresholding?
+F: when should I use it instead of a global threshold? | topic | uneven, illumination, lighting, global
+
+T: Explain the Harris corner detector
+F: in one line | style | corner
+
+T: What is image segmentation with GrabCut?
+F: What is the epipolar constraint? | new | epipolar
+
+T: run ssd on an image
+F: change the score threshold to 0.6 and print the number of detections | code | -
+
+T: What is the Hough transform for circles?
+F: what does param2 control in it? | topic | param2, accumulator, threshold
+
+T: What is morphological closing?
+F: show me code for it | style | ```python, close
+
+T: What is the Laplacian of Gaussian?
+F: why do we smooth first? | topic | noise
+
+T: lab 6 task 2
+F: modify it to save the result image to output.png | code | -
+
+T: What are intrinsic camera parameters?
+F: and the extrinsic ones? | topic | extrinsic, rotation, translation
+
+T: Explain non-maximum suppression in object detection
+F: explain it in detail | style | suppression, overlap, iou
+
+T: What is optical flow?
+F: How do I convert an image to HSV in OpenCV? | new | hsv, cvtcolor
+
+T: What is a convolution kernel?
+F: give an example of a sharpening one | topic | sharpen, -1, 5
+
+T: Count the coins using Hough circles
+F: now also print the radius of the largest coin | code | -
+
+T: What is RetinaNet?
+F: what is focal loss in it? | topic | focal
+
+T: What is the purpose of the ratio test in feature matching?
+F: in 2 points | style | ratio, match
+
+T: What is image pyramid?
+F: why is it useful for template matching? | topic | scale, pyramid
+
+T: Write code for template matching with matchTemplate
+F: there is an error: the template is bigger than the image | code | -
+
+T: What is the Fourier transform of an image?
+F: what does the center of the spectrum show? | topic | low, frequenc, dc
+
+T: Explain pose estimation with keypoints
+F: What is the difference between precision and recall? | new | precision, recall
+
+T: What is a disparity map in stereo vision?
+F: how is depth computed from it? | topic | depth, baseline, focal
