@@ -20,7 +20,7 @@
         "top3": [
           "display",
           "plotting",
-          "channels"
+          "color_spaces"
         ],
         "rank": 1
       },
@@ -40,7 +40,7 @@
         "top3": [
           "depth",
           "kernel",
-          "pixels"
+          "meanshift"
         ],
         "rank": 1
       },
@@ -60,7 +60,7 @@
         "top3": [
           "resize",
           "padding",
-          "pseudocolor"
+          "median"
         ],
         "rank": 1
       },
@@ -188,7 +188,9 @@
         "query": "sobel x and y gradient magnitude",
         "expected": "gradients",
         "top3": [
-          "gradients"
+          "gradients",
+          "scharr",
+          "numpy"
         ],
         "rank": 1
       },
@@ -226,7 +228,9 @@
         "query": "canny thresholds hysteresis",
         "expected": "canny",
         "top3": [
-          "canny"
+          "canny",
+          "threshold",
+          "adaptive"
         ],
         "rank": 1
       },
@@ -256,7 +260,7 @@
         "top3": [
           "otsu",
           "threshold",
-          "scharr"
+          "adaptive"
         ],
         "rank": 1
       },
@@ -276,7 +280,7 @@
         "top3": [
           "morphology_more",
           "panorama",
-          "shape"
+          "advanced"
         ],
         "rank": 1
       },
@@ -296,7 +300,7 @@
         "top3": [
           "distance",
           "watershed",
-          "morphology"
+          "grabcut"
         ],
         "rank": 1
       },
@@ -305,8 +309,8 @@
         "expected": "components",
         "top3": [
           "components",
-          "watershed",
-          "region"
+          "region",
+          "watershed"
         ],
         "rank": 1
       },
@@ -445,8 +449,8 @@
         "expected": "screen",
         "top3": [
           "screen",
-          "video",
-          "evaluation"
+          "evaluation",
+          "video"
         ],
         "rank": 1
       },
@@ -515,8 +519,8 @@
         "expected": "wavelets",
         "top3": [
           "wavelets",
-          "anomaly",
-          "cascades"
+          "cascades",
+          "anomaly"
         ],
         "rank": 1
       },
@@ -556,7 +560,7 @@
         "top3": [
           "fourier",
           "median",
-          "gaussian"
+          "box"
         ],
         "rank": 1
       },
@@ -576,7 +580,7 @@
         "top3": [
           "resize",
           "template",
-          "distance"
+          "ransac"
         ],
         "rank": 2
       },
@@ -714,7 +718,7 @@
         "top3": [
           "color_spaces",
           "colors",
-          "pyramids"
+          "kmeans"
         ],
         "rank": 1
       },
@@ -761,8 +765,8 @@
   },
   "heldout": {
     "cases": 20,
-    "top1": 10,
-    "top3": 15,
+    "top1": 11,
+    "top3": 16,
     "results": [
       {
         "query": "load a jpg file",
@@ -799,8 +803,8 @@
         "expected": "bilateral",
         "top3": [
           "hed",
-          "canny",
-          "fourier"
+          "noise",
+          "canny"
         ],
         "rank": null
       },
@@ -848,9 +852,9 @@
         "query": "how many objects are in the binary image",
         "expected": "components",
         "top3": [
-          "contours",
-          "flann",
-          "shape"
+          "threshold",
+          "lbp",
+          "mask"
         ],
         "rank": null
       },
@@ -858,11 +862,11 @@
         "query": "flatten a tilted document",
         "expected": "perspective",
         "top3": [
-          "numpy",
           "perspective",
+          "numpy",
           "adaptive"
         ],
-        "rank": 2
+        "rank": 1
       },
       {
         "query": "brighten underexposed photo contrast",
@@ -909,8 +913,8 @@
         "expected": "watershed",
         "top3": [
           "hog",
-          "panorama",
-          "segmentation"
+          "segmentation",
+          "panorama"
         ],
         "rank": null
       },
@@ -960,9 +964,9 @@
         "top3": [
           "resize",
           "perspective",
-          "coordinates"
+          "channels"
         ],
-        "rank": null
+        "rank": 3
       }
     ]
   },

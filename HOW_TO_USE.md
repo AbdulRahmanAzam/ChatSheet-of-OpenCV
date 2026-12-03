@@ -43,10 +43,16 @@ OpenCV must be version 4.x (`check` warns if it is not).
 | `mcq` | Multiple-choice questions: typed, pasted or in a file | `cvassist mcq "Question? A) .. B) .. C) .. D) .."` |
 | `plan` | Long, detailed plan for a task + script file | `cvassist plan "Count coins using Hough circles" --out plan.md --script solution.py` |
 | `search` | Quick lookup in the knowledge base | `cvassist search "ratio test"` |
+| `lab` | The course lab tasks (Labs 01-09, 55 tasks): list, or one task with approach, written answers and its complete tested script | `cvassist lab`, `cvassist lab 9`, `cvassist lab L05-T07 --save`, `cvassist lab 7 q1e` |
+| `recipe` | Focused tested script for one operation (YOLOv3, SSD, RetinaNet, Faster R-CNN, pose, calibration, undistort, SfM, COLMAP, HSV mask, Hough, SIFT/ORB, LBP/HOG/GLCM, k-means, siamese, ...) | `cvassist recipe`, `cvassist recipe retinanet --save` |
+| `manual` | The lab manual text word for word (Labs 01, 03-09): one section, a whole lab, or the contents | `cvassist manual "camera calibration"`, `cvassist manual --lab 8`, `cvassist manual` |
 | `code` | EXPERIMENTAL new code for a custom question | `cvassist code "Write solve(img) that returns the number of coins"` |
 | `check` | Is this machine set up correctly? | `cvassist check` |
 
-Add `--out file.md` to `ask`, `mcq` or `plan` to save the answer to a file (open it in VS Code and press
+`ask` and `plan` recognise a lab task ("lab 5 task 7", or its wording) and single operations ("run SSD on an image")
+by themselves and answer with the tested script.
+
+Add `--out file.md` to `ask`, `mcq`, `plan`, `lab` or `recipe` to save the answer to a file (open it in VS Code and press
 Ctrl+Shift+V to read it formatted).
 
 ## Writing `ask` questions
@@ -106,7 +112,12 @@ Correct Answer: B
 |---|---|
 | `ask` theory, first sentence correct | 18/20 on new questions (20/20 after fixing the 2 gaps found) |
 | `ask` / `plan` tasks, right method chosen | 115/115 task wordings; generated code checked on 20 synthetic tests |
-| `mcq` | about 95% on the course question sets, about 60-70% on new hard conceptual questions |
+| `mcq` | about 95% on the course question sets (Labs 01-06); Labs 07-09: 25/30 on a frozen hold-out (9/30 before the Lab 07-09 facts were added); with the optional large reader `models/nli-deberta-v3-large-wanli` (used automatically when present, 0.62 GB, about 3x slower) 27/30, and about 97% on the course sets; about 60-70% on new hard conceptual questions |
+| `ask` theory questions on Labs 07-09 (calibration, R-CNN, YOLO/SSD/RetinaNet, pose, few-shot) | 29/30 |
+| `ask` on the typed manuals (Labs 01, 03-09) | 73/76 on the first hold-out (partly used for tuning), 48/50 on the second (43/50 when first scored) |
+| lab tasks recognised from a student's rewording | 67/70 on a hold-out written before the matcher (0 wrong task; the other 3 get a correct answer: the affine-solve recipe, the k-means recipe with a pointer to L05-T09, and a theory answer) |
+| single-operation requests ("run SSD", "calibrate a camera") | 33/34 on a frozen hold-out (34/34 after a general fix for "how do I ... give me code" questions) (was about 12/41 before the recipes); the code of 40 small requests across all manuals runs without errors |
+| lab solution scripts | all 55 run without errors on test inputs (Labs 08-09 need `pip install torch torchvision ultralytics`); 56 recipe scripts tested the same way; small code requests: 40/40 + 15/15 run without errors, 11 later requests on the newest recipes 7/11 routed right before the strong-overlap rule, 10/11 after (COLMAP recipe falls back to pycolmap when the colmap program is missing; selective search has its own NumPy version when OpenCV contrib lacks it) |
 | `code` (experimental) | about 55% fully correct on custom tasks: always test the code |
 
 Answers come only from the knowledge base. A fact marked *CV fundamentals, not from the manual* is standard

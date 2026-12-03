@@ -80,6 +80,10 @@ if api_path.exists():
     for api in read('apis.jsonl'): add(api['id'],'api',api['title'],' '.join(api['aliases']),json.dumps(api),api)
 if (ROOT/'records'/'facts.jsonl').exists():
     for f in read('facts.jsonl'): add(f['id'],'fact',f['statement'],f['topic_id'],f['statement']+' '+f['note'],f)
+if (ROOT/'records'/'manual_sections.jsonl').exists():
+    for s in read('manual_sections.jsonl'):
+        add(s['id'],'manual_section',s['doc']+' > '+' > '.join(s['path'][1:] or [s['title']]),s['title'],
+            s['text']+'\n'+'\n'.join(c['code'] for c in s['code']),s)
 for p in pages: add(p['id'],'raw_page',p['source_id']+' page '+str(p['page']),'',p['text'],p)
 db=ROOT/'knowledge.sqlite'
 conn=sqlite3.connect(db)

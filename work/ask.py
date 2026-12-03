@@ -22,16 +22,27 @@ import mcq_answer as M  # noqa: E402
 
 CONCEPT = re.compile(r'^\s*(what|why|how (does|do|is|are|can|would)|explain|define|describe|state|list|mention|'
                      r'what\'s|difference|differentiate|distinguish between|compare (the )?(concept|idea)|when (should|would|do|is)|'
-                     r'which|is it|can we|does|do we|name)\b', re.I)
+                     r'which|is it|can we|does|do we|name|how (many|much)|who|where)\b', re.I)
 TASK = re.compile(r'\b(implement|write (a |the )?(code|program|function|script)|you are (working|tasked|responsible)|'
                   r'your (goal|task)|build a|create a|develop a|apply|detect|count|segment|stitch|recogni[sz]e|'
                   r'isolate|extract|rotate|crop|draw|load|monitor|track|find (all|each|every|the)|enhance|fuse)\b', re.I)
 
+# "how do I ... give me python code" asks for a program, not for theory ("How does Otsu work? with code" stays theory)
+CODE_REQUEST = re.compile(r'\b(give|send|show|write) me\b.{0,25}\b(code|program|script)\b|'
+                          r'\bhow (do|can) i\b.{0,80}\b(code|program|script|in python|using python)\b', re.I)
+ACTION_CLAUSE = re.compile(r'([,;.?]\s*|\band\s+)(show|test|demonstrate|plot|visuali[sz]e|display|draw|compute|calculate|measure)\b'
+                           r'(?! (me )?(why|how|what))', re.I)
+
 
 def is_conceptual(q):
     """Conceptual if it opens like a theory question; a task if it asks for something to be built or done."""
-    if CONCEPT.search(q) and not re.search(r'\b(implement|write (a |the )?(code|program|script)|you are working)\b', q, re.I):
+    if ACTION_CLAUSE.search(q):
+        return False
+    if CONCEPT.search(q) and not (re.search(r'\b(implement|write (a |the )?(code|program|script)|you are working)\b', q, re.I)
+                                  or CODE_REQUEST.search(q)):
         return True
+    if ACTION_CLAUSE.search(q):          # "... ? show it on an image", "..., test with several values" = a task
+        return False
     return not TASK.search(q) and q.strip().endswith('?')
 
 
@@ -220,6 +231,142 @@ def retrieve(q, n_facts=8):
     return topics, facts
 
 
+# ---------------------------------------------------------------- typed lab manuals (Labs 01-09)
+_SECTIONS = None
+
+
+def sections():
+    """Manual sections (records/manual_sections.jsonl, built by build_manuals.py): heading path, text, code."""
+    global _SECTIONS
+    if _SECTIONS is None:
+        import json
+        path = planner.KB / 'records' / 'manual_sections.jsonl'
+        _SECTIONS = [json.loads(l) for l in path.read_text(encoding='utf-8').splitlines() if l.strip()] \
+            if path.exists() else []
+    return _SECTIONS
+
+
+def _plain(text):
+    from build_manuals import clean
+    lines = [l for l in text.splitlines() if not re.match(r'\s*(\*?\[(Figure|Output)|\[code block)', l)]
+    return clean(' '.join(lines))
+
+
+def section_ref(s):
+    return f"{s['doc']}, § {' > '.join(s['path'][1:]) or s['title']}"
+
+
+def _section_passage(s, with_code):
+    head = f"{s['doc']}: {' > '.join(s['path'][1:]) or s['title']}. "
+    body = _plain(s['text'])[:700]
+    if with_code and s['code']:
+        comments = ' '.join(re.findall(r'#\s*(.+)', '\n'.join(c['code'] for c in s['code'])))[:300]
+        calls = ' '.join(sorted(set(re.findall(r'\b([A-Za-z_][\w.]*)\(', '\n'.join(c['code'] for c in s['code'])))))[:300]
+        body = (body + ' Code: ' + comments + ' ' + calls).strip()
+    return head + body
+
+
+def find_sections(q, need_code=False, k=3):
+    """Best manual sections for a question, [(score, section)], highest first. With need_code only sections that
+    hold a code block. Word search (TF-IDF) picks candidates, the cross-encoder orders them."""
+    key = 'code_sections' if need_code else 'sections'
+    if key not in _IDX:
+        rows = [(i, (' '.join(s['path']) + ' ' + s['title'] + ' ') * 2 + _section_passage(s, True))
+                for i, s in enumerate(sections()) if s['code'] or not need_code]
+        _IDX[key] = M.Index([(str(i), t) for i, t in rows]) if rows else None
+    idx = _IDX[key]
+    if idx is None:
+        return []
+    sims = idx.matrix @ idx.vector(expand(q))
+    pool = [i for i in sorted(range(len(idx.ids)), key=lambda i: -sims[i])[:12] if sims[i] > 0.02]
+    if not pool:
+        return []
+    secs = [sections()[int(idx.ids[i])] for i in pool]
+    rr = reranker()
+    if rr:
+        ce = rr.scores(q, [_section_passage(s, need_code) for s in secs])
+        scored = [(float(ce[j]) + LEX_WEIGHT * float(sims[i]), s) for j, (i, s) in enumerate(zip(pool, secs))]
+    else:
+        scored = [(10 * float(sims[i]), s) for i, s in zip(pool, secs)]
+    scored.sort(key=lambda p: -p[0])
+    return scored[:k]
+
+
+def excerpt(s, limit=900):
+    """The section's own words: prose without figure notes and code placeholders, cut at a line boundary."""
+    keep = []
+    for line in s['text'].splitlines():
+        if re.match(r'\s*(\*?\[(Figure|Output)|\[code block)', line) or line.strip() == '---':
+            continue
+        keep.append(line)
+    text = re.sub(r'\n{3,}', '\n\n', '\n'.join(keep)).strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    cut = cut[:cut.rfind('\n')] if '\n' in cut[limit // 2:] else cut[:cut.rfind(' ')]
+    return cut.rstrip() + f'\n\n… (full section: `cvassist manual "{s["title"]}"`)'
+
+
+EXTRA_DEPS = {'torch': 'torch torchvision', 'torchvision': 'torchvision', 'ultralytics': 'ultralytics',
+              'mediapipe': 'mediapipe', 'tensorflow': 'tensorflow', 'pandas': 'pandas', 'skimage': 'scikit-image',
+              'pywt': 'PyWavelets', 'sklearn': 'scikit-learn'}
+
+
+def manual_code_block(s):
+    """All code blocks of a section, verbatim, plus what to pip install that cvassist does not include."""
+    out, deps = [], []
+    for c in s['code']:
+        lang = 'python' if c['lang'] == 'python' else c['lang']
+        out += [f'```{lang}', c['code'], '```', '']
+        for mod in re.findall(r'^\s*(?:import|from)\s+([A-Za-z_]\w*)', c['code'], re.M):
+            if mod in EXTRA_DEPS and EXTRA_DEPS[mod] not in deps:
+                deps.append(EXTRA_DEPS[mod])
+    if deps:
+        out += [f"Needs: `pip install {' '.join(deps)}` (not part of cvassist).", '']
+    return out
+
+
+MANUAL_MIN = 2.0      # cross-encoder + word score a manual section needs before it is shown
+
+
+def section_markdown(s):
+    """A section exactly as written in the manual: heading, text and code blocks in their places."""
+    text = s['text']
+    for i, c in enumerate(s['code'], 1):
+        text = text.replace(f'[code block {i}]', f"```{c['lang']}\n{c['code']}\n```", 1)
+    return f"{'#' * min(s['level'], 3)} {s['heading']}\n\n*{section_ref(s)}*\n\n{text}\n"
+
+
+def manual_lookup(query='', lab=None):
+    """cvassist manual: the list of manuals, a whole manual (lab number), or the section that best matches."""
+    secs = sections()
+    if not secs:
+        return 'The typed manuals are not in this knowledge base.\n'
+    if lab:
+        want = re.compile(rf'\blab\s*0?{re.escape(str(lab))}\b', re.I)
+        docs = sorted({s['doc'] for s in secs if want.search(s['doc'])})
+        if not docs:
+            return f'No manual for lab {lab}. Manuals: ' + ', '.join(sorted({s["doc"] for s in secs})) + '\n'
+        files = [planner.KB / next(s['source_file'] for s in secs if s['doc'] == d) for d in docs]
+        return '\n\n---\n\n'.join(f.read_text(encoding='utf-8') for f in files)
+    if not query.strip():
+        out = ['# Lab manuals in the knowledge base', '']
+        for doc in sorted({s['doc'] for s in secs}):
+            out.append(f'## {doc}')
+            out += [f"{'  ' * max(0, min(s['level'], 4) - 2)}- {s['title']}" for s in secs if s['doc'] == doc and s['level'] >= 2]
+            out.append('')
+        out.append('Show one section:  cvassist manual "camera calibration"     whole manual:  cvassist manual --lab 7')
+        return '\n'.join(out) + '\n'
+    found = find_sections(query, k=4)
+    if not found:
+        return 'No matching section. Run  cvassist manual  for the list of sections.\n'
+    out = [section_markdown(found[0][1])]
+    others = [s for score, s in found[1:] if score > found[0][0] - 6]
+    if others:
+        out += ['---', 'Also see:'] + [f'- cvassist manual "{s["title"]}"   ({section_ref(s)})' for s in others]
+    return '\n'.join(out) + '\n'
+
+
 PREAMBLE = {
     'image': "image = cv.imread('input.jpg')          # your image\nif image is None:\n    raise FileNotFoundError('input.jpg')",
     'g': 'g = cv.cvtColor(image, cv.COLOR_BGR2GRAY)  # grayscale',
@@ -281,9 +428,20 @@ def conceptual(q):
     out = [f'# {clean}', '']
     if top:
         out += [f"**Answer:** {top['statement']}{note(top)} {cite(top)}", '']
+    found = find_sections(clean, k=1)
+    sec = found[0][1] if found and found[0][0] >= MANUAL_MIN else None
+    if sec and style != 'short':
+        out += [f'## From the manual: {section_ref(sec)}', '', excerpt(sec), '']
+    # The KB topic explanation only when it is about the question (the manual section may be on a lab it lacks).
+    rr = reranker()
+    if rr and topics:
+        t_score = rr.scores(clean, [t['title'] + '. ' + t['answer'] for t in topics])
+        topics = [t for t, sc in zip(topics, t_score) if sc > 0 or not sec]
     if style == 'short':
         out += [f"- {f['statement']} {cite(f)}" for f in facts[1:3]]
-        if wants_code and topics[0].get('code'):
+        if wants_code and sec and sec['code']:
+            out += [''] + manual_code_block(sec)
+        elif wants_code and topics and topics[0].get('code'):
             out += [''] + code_block(topics[0])
         return '\n'.join(out) + '\n'
 
@@ -297,15 +455,39 @@ def conceptual(q):
     if pits:
         shown = pits if style == 'detail' else [' '.join(re.split(r'(?<=[.!?])\s+', pits[0])[:2])]
         out += ['## Common mistakes', ''] + [f'- {p}' for p in shown] + ['']
-    if (wants_code or style == 'detail' or re.match(r'\s*how (do|to|can|would)', clean, re.I)) and topics[0].get('code'):
+    show_code = wants_code or style == 'detail' or re.match(r'\s*how (do|to|can|would)', clean, re.I)
+    if show_code and sec and sec['code']:
+        out += [f"## Code from the manual ({section_ref(sec)})", ''] + manual_code_block(sec)
+    elif show_code and topics and topics[0].get('code'):
         out += [f"## Code: {topics[0]['title']}", ''] + code_block(topics[0]) + ['']
-    refs = sorted({planner.ref_name(r) for t in topics for r in t['source_refs']})
+    refs = sorted({planner.ref_name(r) for t in topics for r in t['source_refs']} | ({section_ref(sec)} if sec else set()))
     out += ['*Sources: ' + '; '.join(refs) + '*']
     return '\n'.join(out) + '\n'
 
 
 # ---------------------------------------------------------------- task answers
+def manual_code_answer(q, s):
+    """A code request the planner has no recipe for, answered with the manual's own code."""
+    lead = re.split(r'(?<=[.!?])\s+', _plain(s['text']))
+    lead = ' '.join(x for x in lead[:2] if x)
+    out = [f"# {s['title']}", '', '> ' + q.strip().replace('\n', '\n> '), '',
+           f"**From {section_ref(s)}.** {lead}".rstrip(), '', '## Code (as in the manual)', '']
+    out += manual_code_block(s)
+    notes = re.findall(r'^\s*\*\((.*)\)\*\s*$', s['text'], re.M)
+    if notes:
+        out += ['## Notes', ''] + [f'- {n}' for n in notes] + ['']
+    return '\n'.join(out)
+
+
 def task_answer(q, detail=False):
+    u = planner.understand(q)
+    found = find_sections(q, need_code=True, k=1)
+    best = found[0] if found and found[0][0] >= MANUAL_MIN else None
+    # The planner only guessed, or fell back to its generic "basic operations" recipe while the manual has a
+    # close match: answer with the manual's code.
+    only_io = u['recipe'] == 'basics' and set(u['cues']) <= {'load', 'read', 'show', 'display', 'save'}
+    if best and (u['via'] != 'cue words' or only_io):
+        return manual_code_answer(q, best[1])
     p = planner.build(q)
     if detail:
         return planner.to_markdown(p)
@@ -320,10 +502,75 @@ def task_answer(q, detail=False):
     out += ['', '## Code', '', '```python', planner.to_script(p).rstrip(), '```', '']
     if limits:
         out += ['## Limitations', '', limits, '']
+    if best and best[0] >= MANUAL_MIN + 3:                 # a close match in the manual: show its code as well
+        out += [f'## The manual\'s version ({section_ref(best[1])})', ''] + manual_code_block(best[1])
     return '\n'.join(out)
 
 
+def lab_task(q):
+    """The course lab task this question is (record), or None. Uses the re-ranker when it is downloaded."""
+    import labtasks
+    if is_conceptual(q) and not labtasks._ref(q):     # "how does Otsu choose ..." is theory, not lab task 5.3
+        return None
+    rr = reranker()
+    return labtasks.match(q, rr.scores if rr else None)
+
+
+RECIPE_EDGE = 0.0     # a recipe wins over a matched lab task when its score is at least this much higher
+
+
+def route(q, explain=False):
+    """('lab', record) for a whole lab task, ('recipe', record) for a single operation, or (None, None).
+
+    An explicit reference ("lab 5 task 7") always means the lab task. Otherwise the best lab task and the
+    best recipe compete on the same score (cross-encoder + 2 x word overlap): "detect objects with YOLOv3"
+    is the YOLOv3 recipe, the full Lab 09 task text (three detectors compared) is the lab task.
+    """
+    import labtasks, recipes
+    ref = labtasks._ref(q)
+    if ref:
+        return ('lab', ref, 'reference') if explain else ('lab', ref)
+    if is_conceptual(q):
+        return (None, None, 'conceptual') if explain else (None, None)
+    rr = reranker()
+    scorer = rr.scores if rr else None
+    lab, info = labtasks.match(q, scorer, explain=True)
+    lab_score = info[0][0] if lab is not None and isinstance(info, list) else None
+    rec = recipes.match(q, scorer)
+    why = {'lab': info, 'recipe': rec and (rec[0]['id'], round(float(rec[1]), 2))}
+    if rec and (lab_score is None or rec[1] >= lab_score + RECIPE_EDGE):
+        out = ('recipe', rec[0])
+        if lab_score is not None and rec[1] - lab_score < CLOSE:
+            why['also'] = ('lab', lab)
+    elif lab is not None:
+        out = ('lab', lab)
+        if rec and lab_score - rec[1] < CLOSE:
+            why['also'] = ('recipe', rec[0])
+    else:
+        out = (None, None)
+    return out + (why,) if explain else out
+
+
+CLOSE = 1.5           # the runner-up is mentioned when it scored within this much of the winner
+
+
 def answer(q, detail=False):
+    kind, rec, why = route(q, explain=True)
+    also = why.get('also') if isinstance(why, dict) else None
+    if kind == 'lab':
+        import labtasks
+        text = labtasks.answer(rec, q)
+        if also:
+            text += (f"\n> Only one step of it? The focused script \"{also[1]['title']}\": "
+                     f"`cvassist recipe {also[1]['id']}`\n")
+        return text
+    if kind == 'recipe':
+        import recipes
+        text = recipes.answer(rec, q)
+        if also:
+            text += (f"\n> The full lab task this belongs to, {also[1]['id']} ({also[1]['title']}): "
+                     f"`cvassist lab {also[1]['id']}`\n")
+        return text
     return conceptual(q) if is_conceptual(q) else task_answer(q, detail)
 
 

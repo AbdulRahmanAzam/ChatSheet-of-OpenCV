@@ -45,7 +45,7 @@ include-package-data = false
 "cvassist.kb" = "outputs/cv_knowledge_base"
 
 [tool.setuptools.package-data]
-"cvassist.kb" = ["records/*.jsonl", "records/*.json", "solutions/*.py", "knowledge.sqlite"]
+"cvassist.kb" = ["records/*.jsonl", "records/*.json", "solutions/*.py", "lab_solutions/*.py", "lab_solutions/*.md", "recipes/*.py", "knowledge.sqlite", "manuals/*.md"]
 
 [tool.setuptools.dynamic]
 version = { attr = "cvassist.__version__" }

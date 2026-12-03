@@ -404,12 +404,19 @@ def write_jsonl(name,records):
     (ROOT/'records'/name).write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in records),encoding='utf-8')
 # Atomic manual-grounded facts for exam-style questions (see facts_manuals.py).
 import facts_manuals
+import facts_lab07_09
 _topic_ids={t['id'] for t in topics}
 facts=[]
-for _n,(_ref,_topic,_stmt,_note) in enumerate(facts_manuals.FACTS,1):
+for _n,(_ref,_topic,_stmt,_note) in enumerate(facts_manuals.FACTS+facts_lab07_09.FACTS,1):
     facts.append(dict(id=f'fact:{_n:04d}',statement=_stmt,note=_note,topic_id=_topic,source_refs=[_ref],
         provenance=('Read from the installed library' if _ref.startswith('opencv_introspection') else 'Restated from OpenCV documentation or CV fundamentals' if _ref.split(':')[0] in ('opencv_docs','cv_fundamentals') else 'Restated from the cited manual page; note gives the technically precise view where the manual is imprecise.'),
         scope='core',review_status='curated_fact'))
+# One statement per bullet / sentence / table row of the hand-typed manuals (Labs 01-09, see build_manuals.py).
+import build_manuals
+for _n,(_ref,_topic,_stmt,_note) in enumerate(build_manuals.facts(),1):
+    facts.append(dict(id=f'mdfact:{_n:04d}',statement=_stmt,note=_note,topic_id=_topic,source_refs=[_ref],
+        provenance='Taken from the typed manual transcription (manuals/*.md); wording is the manual\'s, markup removed.',
+        scope='core',review_status='manual_text'))
 write_jsonl('facts.jsonl',facts)
 import facts_opencv_api
 triples=[]

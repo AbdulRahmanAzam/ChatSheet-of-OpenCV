@@ -1,0 +1,169 @@
+# Every lab task of the course (Labs 01-09), in the sheet's own words (OCR cleaned, nothing added).
+# Used by work/solve_labs.py: each task is given to `cvassist ask` / `cvassist plan` exactly as a student would.
+# Block format:  ### <id> | <input>   then the task text up to the next ###.
+# <input>: image file(s) from the test image folder (comma separated), "video:<file>", or "none".
+
+### L01-T01 | none
+Task 1: Object-Oriented Grocery Manager. Create a GroceryManager class instead of a simple script. Implement methods to add_item(item, quantity, price), remove_item(item), and a method that computes the total cost of all items in the list. Implement basic error handling (e.g., preventing the removal of an item that doesn't exist).
+
+### L01-T02 | none
+Task 2: Advanced Student Record System. Build a nested dictionary-based record system. Each student ID should map to a dictionary containing their 'Name', 'Major' and a list of 'Grades'. Write a function that accepts this nested dictionary and returns the name of the student with the highest average grade. Write a search function that takes a major as input and prints all students enrolled in that major.
+
+### L01-T03 | messi5.jpg
+Task 3: Safe Image Loading & RGB Visualization. Standard OpenCV reads images in BGR format, which displays with inverted colors in Matplotlib. Load an image from your directory using cv2.imread(image_path). Implement a safety check using if image is None: to print an error message (e.g., "Error: Image not found.") if the path is incorrect. If the image loads successfully, convert it from BGR to RGB using cv2.cvtColor(image, cv2.COLOR_BGR2RGB). Set up your plot using plt.figure(figsize=(8, 6)) and hide the axes using plt.axis('off'). Display the image using plt.imshow() and plt.show(), and add a highly formatted title (e.g., plt.title('King of Curses - Ryomen Sukuna', fontsize=16, color='darkred', pad=15)).
+
+### L01-T04 | none
+Task 4: Interactive Geometry & Blank Canvas. Create a blank black image using NumPy. Use OpenCV to draw a geometric pattern (e.g., a target board with 5 concentric circles of alternating colors). Add a bounding box (rectangle) around the outermost circle and calculate/print the exact center coordinates of the canvas.
+
+### L01-T05 | starry_night.jpg
+Task 5: Advanced Blurring & NumPy ROI Extraction. Load a high-resolution image (safely check if it loaded, convert to RGB). Apply a heavy Gaussian Blur (e.g., 25x25 kernel). Using NumPy array slicing, extract a 100x100 pixel Region of Interest (ROI) from the exact center of both the original and blurred images. Plot the two ROIs side-by-side using Matplotlib subplots, ensuring axes are turned off with plt.axis('off') and custom titles are added to each subplot using fontsize and color parameters.
+
+### L01-T06 | home.jpg
+Task 6: Alpha Blending & Typography. Create a stylized image caption. Load an image and create a solid color overlay (e.g., a blue rectangle) that covers the bottom 20% of the image. Blend the original image and the rectangle overlay using cv2.addWeighted() so the overlay is semi-transparent. Use cv2.putText() to write a title over the transparent box.
+
+### L01-T07 | imageTextR.png
+Task 7: Matrix-Based Rotation & Adaptive Thresholding. Load a grayscale document or high-contrast image. Instead of basic binary thresholding, apply both Global Binary Thresholding and Adaptive Thresholding (cv2.adaptiveThreshold). Compare them side-by-side. Use cv2.getRotationMatrix2D() to create a rotation matrix, and rotate the adaptive threshold output by exactly 45 degrees, scaling it by 0.8 so the corners don't get cut off.
+
+### L01-T08 | apple.jpg,orange.jpg
+Task 8: Masking with Bitwise Logic. Load two different images and resize them to be exactly the same dimensions (e.g., 500x500). Create a binary mask (a black image with a thick white polygon or circle in the center). Use cv2.bitwise_and to cut out the polygon shape from the first image. Use cv2.bitwise_not to invert the mask, and use it to cut out the background from the second image. Combine them using cv2.bitwise_or.
+
+### L01-T09 | fruits.jpg
+Task 9: Statistical Image Profiling with Pandas. Load an image and flatten its 2D pixel arrays for the Red, Green, and Blue channels into 1D arrays. Load these three arrays into a Pandas DataFrame with columns ['Red', 'Green', 'Blue']. Use Pandas built-in functions (.describe()) to analyze the mean, min, max, and standard deviation of each color channel. Print the DataFrame summary to the console.
+
+### L02-T01 | chest_xray.png
+Task 1: Diagnostic Enhancement of Chest X-Rays. Many raw X-rays suffer from severe underexposure, making the lung cavities nearly invisible. Load and display a sample grayscale image. Contrast Enhancement: apply Histogram Equalization and compare with the raw image. Color Mapping: convert the equalized image into a false-color heatmap using COLORMAP_JET. Color Balance: apply a color balance shift to neutralize artificial color casts. Color Filtering (Thresholding): apply a strict threshold to mask out everything except the densest tissues. Logarithmic Transformation: apply a logarithmic curve to the raw underexposed X-ray to expand the dark regions. Power-Law Transformation (Gamma): apply a fractional power-law transformation (gamma < 1.0) to fine-tune the midtones.
+
+### L02-T02 | heart_ct.png,heart_mri.png
+Task 2: Multi-modal Cardiac Image Fusion. Load one CT slice and its corresponding MRI slice. Apply histogram equalization to both independently. Convert the enhanced CT and MRI images into colored heatmaps and overlay them. Use cv2.addWeighted() with a heavier weight on the CT matrix and a lighter weight on the MRI matrix. Pass the fused matrix through logarithmic and power-law functions so no data is crushed to black or blown out to white. Display the CT, the MRI and the fused output side-by-side.
+
+### L02-T03 | video:echo.mp4
+Task 3: Real-Time Echocardiogram Video Analysis. Initialize cv2.VideoCapture() to read from an .mp4 ultrasound video file rather than a webcam. In a while loop, for every frame: apply histogram equalization, convert the frame to a colored heatmap (COLORMAP_JET), apply a color balance adjustment, apply a logarithmic transformation, and apply a power-law transformation. Concatenate the frames and use cv2.imshow() to display the raw stream side-by-side with the enhanced frames.
+
+### L03-T01 | fingerprint.jpg
+Task 1: The Tiny Fingerprint (Linear - Scale). A digital fingerprint from a crime scene is too small to read. Write a script to manually build a 2x2 scaling matrix. Enlarge the fingerprint by 2 on the x-axis and 3 on the y-axis. Calculate how to keep the fingerprint perfectly centered on the screen after it grows.
+
+### L03-T02 | aero1.jpg
+Task 2: The Dizzy Satellite (Linear - Rotation). A weather satellite took photos of a city rotated at a steep 45-degree angle. Formulate a 2x2 rotation matrix using sine and cosine functions. Spin the image back to true north. Manually calculate the new image dimensions so the corners of the city do not get chopped off during the spin.
+
+### L03-T03 | barcode.jpg
+Task 3: The Fast Train Barcode (Linear - Shear). A scanner took a photo of a barcode on a fast-moving train, causing the image to look slanted to the right. Construct a 2x2 shear matrix to "push" the pixels horizontally. Shift the slanted lines back into a perfect rectangle so the barcode can be read correctly.
+
+### L03-T04 | leuvenA.jpg
+Task 4: The Hidden Treasure Map (Affine - Translation). A digital map is misaligned. The "X marks the spot" is hidden off the screen, exactly 150 pixels to the left and 80 pixels up. Upgrade your matrices from 2x2 to 3x3 to allow for movement. Create a translation matrix and apply it to shift every pixel, sliding the map safely back into the visible frame.
+
+### L03-T05 | box.png
+Task 5: The Robot's Assembly Line (Rigid Transformation). A robotic arm needs to pick up a microchip on a conveyor belt. The chip is rotated sideways and slightly off-center. A Rigid Transformation preserves the exact shape of an object. Combine your Rotation and Translation matrices into a single 3x3 matrix. Apply it simultaneously to align the chip perfectly with the robot's gripper.
+
+### L03-T06 | building.jpg
+Task 6: The Architect's Blueprint (Similarity Transformation). You imported a house blueprint into your software, but it is too small, rotated randomly, and placed in the wrong corner. A Similarity Transformation preserves angles but changes size. Combine Scale, Rotation, and Translation into one single 3x3 matrix operation to fix the blueprint in one mathematical step.
+
+### L03-T07 | lena.jpg
+Task 7: The Glitched Image (General Affine Transformation). A corrupted data transmission resulted in a photograph being squished, slanted, rotated, and moved all at once. You are given the starting and ending coordinates of three distinct landmarks in the photo. Solve a system of linear equations using these 3 points to find the 6 unknown values of a general Affine matrix, then fix the image.
+
+### L03-T08 | graf1.png
+Task 8: The Sidewalk Illusion (Projective - Perspective). You took a photo of 3D chalk art on a sidewalk, but because you were standing in front of it, the far edge looks smaller than the close edge. Pick 4 corners of the art that should mathematically form a perfect square. Build a perspective transformation matrix to warp the image, creating a top-down "birds-eye" view.
+
+### L03-T09 | pano_a.jpg,pano_b.jpg
+Task 9: The Stadium Panorama (Projective - Homography). You have two photos from two different cameras covering a football field. They share a small overlapping area in the middle. Select 4 matching points found in both images. Calculate the Homography matrix to mathematically project the second camera's view into the first camera's space, stitching them together into a seamless panorama.
+
+### L03-T10 | butterfly.jpg,board.jpg
+Task 10: The Master Forger (Full Hierarchy Challenge). You need to digitally insert a flat image of a painting into an empty, heavily angled picture frame hanging on a museum wall. Traverse the entire hierarchy. Use a Linear Scale to shrink the painting, a Rigid Transformation to move it near the frame, and finally a Projective Transformation to warp the painting's 4 corners precisely into the 3D perspective of the angled frame.
+
+### L04-T01 | baboon.jpg,stuff.jpg,ela_original.jpg
+Task: Texture Analysis for Material Classification (Give Code and Description). You are working on a project that involves classifying different materials in images, such as wood, metal, and fabric. The goal is to extract texture features from these materials for classification purposes. Describe at least two texture feature extraction techniques you would use in this project. Explain how each technique works and provide examples of the types of textures they are suitable for. Discuss the advantages and limitations of the selected texture feature extraction techniques in the context of material classification.
+
+### L05-T01 | sudoku.png
+Task 1 - Automated Inspection of a Document Under Uneven Lighting. A document was photographed using a mobile phone, but the lighting is not uniform: one side of the page is brighter than the other. The system must separate the printed text from the background. Load the image in grayscale. Apply global thresholding using at least three different threshold values. Compare the resulting binary masks. Apply adaptive thresholding to the same image. Compare the adaptive result against your best global-threshold result. Identify which regions of the document cause global thresholding to fail. Select the parameter combination that produces the most usable document mask. Show Original | Global T1 | Global T2 | Global T3 | Adaptive. Why does a single threshold struggle when illumination changes across the image?
+
+### L05-T02 | sudoku.png
+Task 2 - Choosing the Correct Adaptive Threshold Strategy. Some versions of the document produce broken characters, while others create excessive black noise around the letters. Determine how the local neighbourhood size and constant C affect segmentation. Use the same unevenly illuminated document. Test at least three different blockSize values, at least three different C values, and both adaptive methods: Mean-based and Gaussian-based. What happens when the neighbourhood is too small? Too large? What happens when C is increased? Which combination produces the cleanest text segmentation? Which adaptive method performs better on this image? Show the original plus at least six different adaptive segmentation results.
+
+### L05-T03 | water_coins.jpg
+Task 3 - Quality-Control System Using Otsu's Thresholding. A manufacturing company photographs a set of objects against a relatively consistent background; the intensity distribution has two classes, object pixels and background pixels. Convert the image to grayscale. Generate a histogram of the grayscale image. Apply Otsu's thresholding. Record the automatically selected threshold. Repeat the experiment after changing the image contrast or preprocessing slightly. Compare the automatically selected thresholds. Show Original | Histogram | Otsu Binary Mask. Why is Otsu useful when the programmer does not know the correct threshold beforehand?
+
+### L05-T04 | strawberries.jpg
+Task 4 - Sorting Objects by Color. A robotic sorting system is interested only in one particular colored object and needs a binary mask identifying that object. Use a color image containing a clearly distinguishable colored object, such as a yellow car. Load the image in color. Convert it to HSV. Define a lower and upper color range. Generate a binary mask using the color range. Experiment with the lower and upper limits. Extract the selected color from the original image using your mask. Create two masks: a mask that is too restrictive and a final mask that captures the desired object more completely. Explain why the restrictive mask fails.
+
+### L05-T05 | gauge-1.jpg
+Task 5 - Detecting the Boundary of a Manufactured Part. A factory camera must identify the boundary of a mechanical component. The system needs to highlight rapid changes in intensity corresponding to boundaries. Choose a suitable object image and perform Canny edge detection. Test at least three low/high threshold pairs; for example, investigate what happens when the high threshold is increased while the low threshold remains fixed. Show Original | Edge Result 1 | Edge Result 2 | Edge Result 3. Identify strong edges, weak edges, missing edges and unwanted edges. Explain how changing the two thresholds changes the final result.
+
+### L05-T06 | brain_mri.png
+Task 6 - Segmenting a Region Inside a Medical Image. Isolate a contiguous region of similar intensity from a brain MRI. Implement region growing. Load a grayscale image. Select a seed point. Grow the region from that point. Use an intensity difference threshold to decide whether neighbouring pixels belong to the region. Produce a binary segmentation mask. Repeat the experiment with at least three different region-growing thresholds. Also test at least two different seed locations. Explain why changing the seed point can significantly change the final segmented region.
+
+### L05-T07 | water_coins.jpg
+Task 7 - Separating Touching Coins in an Automated Counting System. Several components are touching each other, so a simple threshold produces one connected white region and counting connected regions gives an incorrect count. Develop a marker-based watershed segmentation pipeline: preprocessing, thresholding, noise removal, sure-background generation, distance transform, sure-foreground generation, unknown-region generation, marker labeling, watershed transformation, boundary visualization. Display Original | Threshold | Sure Background | Distance Transform | Sure Foreground | Unknown Region | Final Watershed. Visually inspect whether touching coins have been separated.
+
+### L05-T08 | water_coins.jpg
+Task 8 - Tuning Watershed for Difficult Object Separation. Some objects are merged while others are incorrectly split; the problem is how much of each object is considered sure foreground. Modify your watershed program and investigate the threshold applied to the distance transform. Perform at least four experiments using different distance-transform thresholds. For every experiment record the distance-transform threshold, number of detected foreground markers, number of separated regions and visual quality. Create a table and identify the parameter range that gives the most meaningful separation.
+
+### L05-T09 | squirrel_cls.jpg
+Task 9 - Segmenting an Image Using K-Means. Simplify a color photograph into a small number of visually meaningful regions by clustering pixels according to color similarity. Load a color image. Represent the image as a set of pixel feature vectors. Convert the pixel data to the appropriate numeric type. Perform K-Means clustering. Reconstruct the segmented image using cluster centers. Run the experiment for K = 2, 4 and 6. Show Original | K=2 | K=4 | K=6. For each K record the number of clusters, visual difference from the original, amount of color simplification and the major regions represented by the clusters.
+
+### L05-T10 | smarties.png
+Task 10 - Design a Segmentation System for an Unknown Image. Choose an image containing a reasonably challenging segmentation problem. Implement three different segmentation approaches chosen from global thresholding, adaptive thresholding, Otsu's thresholding, color-based thresholding, Canny edge detection, region growing, watershed, K-Means. For every method identify what assumption it makes about the image, what region it successfully identifies, what part it incorrectly segments, and which parameter has the greatest effect. Create one final comparison Original | Method 1 | Method 2 | Method 3 and write a short conclusion on which approach produced the most meaningful regions and why.
+
+### L06-T01 | computer_lab.png
+Computer Screen Detection in a Computer Lab. You are working on a computer vision project for monitoring computer lab usage and ensuring the availability of computer screens. Your goal is to implement screen detection using the Hough Line Transformation. The lab contains rows of computers, and you need to identify the boundaries of computer screens to monitor their status (on or off) and detect any anomalies, such as missing screens.
+
+### L06-T02 | box.png,box_in_scene.png
+Asset Tracking in a Computer Lab Using SIFT. You are responsible for managing computer assets in a busy computing lab. You want to implement a computer vision solution using the Scale-Invariant Feature Transform (SIFT). Your goal is to automatically recognize and identify individual computer systems and their unique components, such as monitors and keyboards, to maintain an up-to-date inventory.
+
+### L06-T03 | none
+Anomaly Detection in Sensor Data Using Wavelet Transformation. You are tasked with developing a system to monitor sensor data from industrial machines and identify anomalies in real-time. Anomalies may indicate potential machine malfunctions. Use the wavelet transformation to analyze the sensor data and detect abnormal patterns. Create a simple anomaly detection system using a sample sensor dataset and wavelet analysis. Expected output: plots of the sensor data and denoised signal, and of the residuals and detected anomalies.
+
+### L06-T04 | video:Megamind.avi
+Object Recognition (Using Video). Implement object recognition using the Scale-Invariant Feature Transform (SIFT) algorithm. You have a reference image of the object you want to recognize and a set of test images. Identify and locate the object in each test image, even if it appears at different scales, orientations, or under partial occlusion. Use SIFT features for object recognition and draw bounding boxes around the recognized objects in the test images.
+
+### L06-T05 | pano1.jpg,pano2.jpg,pano3.jpg
+Your Panoramic Image. Create a panoramic image by stitching multiple overlapping images together. The images are captured from a camera while panning; use the SIFT algorithm to find key points and match them between adjacent images. Automatically align and stitch the images to create a single panoramic image.
+
+### L06-T06 | road.png
+Lane detection using the Hough Line Transformation. You are working on an autonomous vehicle project; detect lane markings on the road to ensure safe and accurate navigation. Implement lane detection using the Hough Line Transformation. You have a set of images captured from the vehicle's camera. Identify and draw the detected lane lines on these images.
+
+### L06-T07 | coins.png
+Coins Detection and Counting. Implement coin detection using the Hough Circle Transformation. You have a set of images containing coins of various sizes and positions. Automatically identify and count the coins in these images.
+
+### L06-T08 | video:vtest.avi
+Smart Security System. Identify unauthorized objects that are placed near sensitive areas. Implement boundary detection using computer vision. Detect the boundaries of objects that are within a predefined security zone in a real-time video stream. When an unauthorized object enters this zone, an alarm should be triggered.
+
+### L07-Q1a | pic3.png
+Apply 2D transformations (translation, rotation, scaling, and shearing) on any image and observe how its position and shape change.
+
+### L07-Q1b | none
+Perform a 3D transformation to visualize how an object or shape changes when rotated or moved along the x, y, and z axes.
+
+### L07-Q1c | none
+Represent a 2D point using homogeneous coordinates and explain why the extra coordinate is used in computer vision.
+
+### L07-Q1d | HappyFish.jpg
+Apply an affine transformation on an image and describe whether straight lines remain straight after transformation.
+
+### L07-Q1e | graf3.png,graf1.png
+Use projective transformation (homography) to correct the perspective of a tilted image, such as making a slanted book look flat.
+
+### L07-Q2 | left02.jpg
+Perspective Correction (Unwarping). Take a photo of a flat surface (like a document, screen, or painting) taken at an angle and correct it to appear as if it was photographed head-on. Modify the apply_perspective_transform function's inputs to perform an inverse transformation: take the tilted view as the source and map it back to a perfect rectangle as the destination.
+
+### L07-Q3 | left01.jpg
+Undistort Live Camera Feed. Calibrate once, save the camera matrix and distortion coefficients. Use cv2.VideoCapture() to open your webcam. Apply real-time undistortion using cv2.undistort().
+
+### L07-Q4 | graf1.png,graf3.png
+Build a 3D Model from Images Using COLMAP. Use COLMAP to automatically detect features, match them across images, estimate camera poses, and construct a 3D scene (point cloud + mesh).
+
+### L08-T01 | none
+Object Detection Using Regional Convolutional Neural Networks (R-CNN). Do not use the BCCD dataset; use another dataset of your choice. Implement object detection using a Regional Convolutional Neural Network (R-CNN) on a dataset of your choice. R-CNN combines region proposal, feature extraction, and object classification to identify and localize objects within images.
+
+### L09-T01 | computer_lab.png
+Use YOLO any version using live web camera to detect your lab assets.
+
+### L09-T02 | home.jpg,fruits.jpg
+Implement YOLOv3, SSD, and RetinaNet on a common image or video dataset (or webcam feed). Use pre-trained models available in OpenCV, TensorFlow, or PyTorch. Display bounding boxes, class labels, and confidence scores for detected objects.
+
+### L09-T03 | video:vtest.avi
+Measure and record the detection speed (FPS) of YOLOv3, SSD and RetinaNet, accuracy / confidence scores on different object types, and model size and inference time per frame.
+
+### L09-T04 | none
+Discuss which model (YOLO, SSD, RetinaNet) performs best for real-time detection, small object recognition, and resource-limited systems (e.g., CPU-only).
+
+### L09-T05 | messi5.jpg
+Real-Time Pose Estimation from Webcam. Detect human pose in real-time from webcam feed. Access webcam using OpenCV. Apply pose estimation frame by frame. Draw skeletons and update in real-time. Optional: show angles between joints (e.g., elbow angle). Expected output: live video feed with human skeleton overlay and real-time coordinate updates.

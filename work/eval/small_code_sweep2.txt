@@ -1,0 +1,16 @@
+# Second sweep: manual topics without a dedicated recipe (2026-12-03). Format: inputs | request
+messi5.jpg | apply laplacian of gaussian edge detection
+messi5.jpg | implement valid convolution, same convolution with zero padding and convolution with stride 2 using numpy
+messi5.jpg | compute the histogram of edge directions of an image
+messi5.jpg | compute the histogram of intensity gradients
+brain_mri.png | segment a region with region growing from a seed point
+apple.jpg | active contour snake segmentation of an object
+none | continuous wavelet transform of a signal and plot the scalogram
+none | wavelet packet decomposition of a signal
+baboon.jpg | apply gabor filters at several orientations for texture
+messi5.jpg,lena.jpg | blend two images with addWeighted
+messi5.jpg | analyze image pixel statistics with pandas
+messi5.jpg | detect sift keypoints and draw them with orientation
+messi5.jpg | image pyramid with pyrDown and pyrUp
+box.png,box_in_scene.png | template matching with matchTemplate
+messi5.jpg | sharpen an image with a kernel using filter2D

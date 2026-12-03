@@ -187,6 +187,9 @@ def complete_basics(ids):
 # ---------------------------------------------------------------- 3a. markdown plan
 def ref_name(ref):
     src, _, page = ref.partition(':')
+    if src == 'md':                                   # typed manual: 'md:Lab 07 Manual|Camera Calibration > ...'
+        doc, _, section = page.partition('|')
+        return f'{doc}, § {section}' if section else doc
     if src == 'supplement':
         return f'KB supplement ({page})'
     if src == 'cv_fundamentals':
@@ -196,7 +199,9 @@ def ref_name(ref):
     if src == 'opencv_introspection':
         return 'read from installed OpenCV'
     name = ' '.join(w.capitalize() for w in src.split('_'))
-    return f"{name} {page.replace('p', 'p.')}" if page else name
+    if page.startswith('§'):                          # section of a typed manual: 'lab_07_manual:§Reprojection Error'
+        return f'{name}, § {page[1:]}'
+    return f"{name} {page.replace('p', 'p.', 1)}" if page else name
 
 
 def pitfalls(topic_ids):

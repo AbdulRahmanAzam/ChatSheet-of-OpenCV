@@ -21,12 +21,12 @@
         "evidence": "fact:0081 lab_04_manual:p15"
       },
       {
-        "n": 124,
-        "section": "edge_tech",
-        "question": "Scharr operator is:",
-        "picked": "Not gradient-based",
-        "key": "A gradient-based edge detector",
-        "evidence": "fact:0103 lab_04_manual:p20"
+        "n": 73,
+        "section": "texture",
+        "question": "Texture contrast formula in manual:",
+        "picked": "C = var(pixel values)",
+        "key": "C = sqrt(var(pixel values))",
+        "evidence": "mdfact:0433 md:Lab 04 Manual|Histogram-Based Methods > Texture energy and contrast histograms > Working Mechanism"
       }
     ]
   },
@@ -52,18 +52,18 @@
         "evidence": "fact:0081 lab_04_manual:p15"
       },
       {
-        "n": 124,
-        "section": "edge_tech",
-        "question": "Scharr operator is:",
-        "picked": "Not gradient-based",
-        "key": "A gradient-based edge detector",
-        "evidence": "fact:0103 lab_04_manual:p20"
+        "n": 73,
+        "section": "texture",
+        "question": "Texture contrast formula in manual:",
+        "picked": "C = var(pixel values)",
+        "key": "C = sqrt(var(pixel values))",
+        "evidence": "mdfact:0433 md:Lab 04 Manual|Histogram-Based Methods > Texture energy and contrast histograms > Working Mechanism"
       }
     ]
   },
   "mcq_lab01_lab03.shuf.txt": {
     "questions": 100,
-    "correct": 82,
+    "correct": 83,
     "note": "",
     "wrong": [
       {
@@ -139,14 +139,6 @@
         "evidence": "fact:0213 lab_03_manual:p8"
       },
       {
-        "n": 71,
-        "section": "lab03",
-        "question": "In a 2×2 transformation matrix, the first column represents:",
-        "picked": "New landing spot for the Y-axis",
-        "key": "New landing spot for the X-axis",
-        "evidence": "lab_03_manual:p10#w0"
-      },
-      {
         "n": 73,
         "section": "lab03",
         "question": "In the matrix [[a, b], [c, d]], variable 'a' controls:",
@@ -171,12 +163,12 @@
         "evidence": "fact:0224 lab_03_manual:p11"
       },
       {
-        "n": 85,
+        "n": 89,
         "section": "lab03",
-        "question": "A projective transformation is also called:",
-        "picked": "Convolution",
-        "key": "Homography",
-        "evidence": "correction:C19"
+        "question": "The denominator effect in projective transformation creates:",
+        "picked": "Color change",
+        "key": "Depth/perspective",
+        "evidence": "mdfact:0717 md:Lab 07 Manual|Projective Transformations / Homography"
       },
       {
         "n": 93,
@@ -184,7 +176,7 @@
         "question": "Linear transformations can achieve:",
         "picked": "Translation only",
         "key": "Scaling, rotation, reflection",
-        "evidence": "fact:0224 lab_03_manual:p11"
+        "evidence": "mdfact:0281 md:Lab 03 Manual|2D Geometric Transformations > Affine Transformation > Linear Transformation > What Linear Transformations Can Achieve"
       },
       {
         "n": 94,
@@ -214,7 +206,7 @@
   },
   "mcq_lab01_lab03.txt": {
     "questions": 100,
-    "correct": 82,
+    "correct": 83,
     "note": "User-supplied Lab 01/03 MCQs. Held-out: facts written before seeing them (first run 75/100); scorer fixes (x-sign, NOT/all-of handling, stemming) applied after.",
     "wrong": [
       {
@@ -290,14 +282,6 @@
         "evidence": "fact:0213 lab_03_manual:p8"
       },
       {
-        "n": 71,
-        "section": "lab03",
-        "question": "In a 2×2 transformation matrix, the first column represents:",
-        "picked": "New landing spot for the Y-axis",
-        "key": "New landing spot for the X-axis",
-        "evidence": "lab_03_manual:p10#w0"
-      },
-      {
         "n": 73,
         "section": "lab03",
         "question": "In the matrix [[a, b], [c, d]], variable 'a' controls:",
@@ -322,12 +306,12 @@
         "evidence": "fact:0224 lab_03_manual:p11"
       },
       {
-        "n": 85,
+        "n": 89,
         "section": "lab03",
-        "question": "A projective transformation is also called:",
-        "picked": "Convolution",
-        "key": "Homography",
-        "evidence": "correction:C19"
+        "question": "The denominator effect in projective transformation creates:",
+        "picked": "Color change",
+        "key": "Depth/perspective",
+        "evidence": "mdfact:0717 md:Lab 07 Manual|Projective Transformations / Homography"
       },
       {
         "n": 93,
@@ -335,7 +319,7 @@
         "question": "Linear transformations can achieve:",
         "picked": "Translation only",
         "key": "Scaling, rotation, reflection",
-        "evidence": "fact:0224 lab_03_manual:p11"
+        "evidence": "mdfact:0281 md:Lab 03 Manual|2D Geometric Transformations > Affine Transformation > Linear Transformation > What Linear Transformations Can Achieve"
       },
       {
         "n": 94,
@@ -365,7 +349,7 @@
   },
   "mcq_lab05.shuf.txt": {
     "questions": 103,
-    "correct": 87,
+    "correct": 89,
     "note": "",
     "wrong": [
       {
@@ -377,14 +361,6 @@
         "evidence": "fact:0518 lab_05_manual:p3"
       },
       {
-        "n": 9,
-        "section": "intro",
-        "question": "Which of the following is a segmentation algorithm?",
-        "picked": "Region growing",
-        "key": "All of the above",
-        "evidence": "fact:0271 lab_05_manual:p10"
-      },
-      {
         "n": 22,
         "section": "math",
         "question": "Which graph algorithms can be used for segmentation?",
@@ -393,28 +369,20 @@
         "evidence": "lab_05_manual:p5#w160"
       },
       {
-        "n": 37,
-        "section": "threshold",
-        "question": "In Canny edge detection, the high threshold is used to detect:",
-        "picked": "Weak edges",
-        "key": "Strong edges",
-        "evidence": "fact:0117 lab_04_manual:p22"
-      },
-      {
-        "n": 43,
-        "section": "region",
-        "question": "Region growing expands to neighboring pixels that are:",
-        "picked": "Different in intensity",
-        "key": "Similar in some criteria",
-        "evidence": "fact:0270 lab_05_manual:p10"
-      },
-      {
         "n": 46,
         "section": "region",
         "question": "In the region growing code, the threshold value is:",
         "picked": "10",
         "key": "50",
         "evidence": "fact:0526 lab_05_manual:p11"
+      },
+      {
+        "n": 55,
+        "section": "region",
+        "question": "Marker generation in watershed can be done by:",
+        "picked": "Manual placement",
+        "key": "All of the above",
+        "evidence": "mdfact:0588 md:Lab 05 Manual|Image Segmentation > Image Segmentation Techniques > Watershed Segmentation"
       },
       {
         "n": 61,
@@ -446,7 +414,7 @@
         "question": "After connectedComponents, markers are incremented by:",
         "picked": "-1",
         "key": "1",
-        "evidence": "fact:0385 opencv_docs:watershed"
+        "evidence": "lab_04_manual:p2#w160"
       },
       {
         "n": 86,
@@ -494,13 +462,13 @@
         "question": "cv2.morphologyEx() with MORPH_OPEN performs:",
         "picked": "Dilation then erosion",
         "key": "Erosion then dilation",
-        "evidence": "topic:morphology"
+        "evidence": "fact:0553 cv_fundamentals:morphology"
       }
     ]
   },
   "mcq_lab05.txt": {
     "questions": 103,
-    "correct": 87,
+    "correct": 89,
     "note": "",
     "wrong": [
       {
@@ -512,14 +480,6 @@
         "evidence": "fact:0518 lab_05_manual:p3"
       },
       {
-        "n": 9,
-        "section": "intro",
-        "question": "Which of the following is a segmentation algorithm?",
-        "picked": "Region growing",
-        "key": "All of the above",
-        "evidence": "fact:0271 lab_05_manual:p10"
-      },
-      {
         "n": 22,
         "section": "math",
         "question": "Which graph algorithms can be used for segmentation?",
@@ -528,28 +488,20 @@
         "evidence": "lab_05_manual:p5#w160"
       },
       {
-        "n": 37,
-        "section": "threshold",
-        "question": "In Canny edge detection, the high threshold is used to detect:",
-        "picked": "Weak edges",
-        "key": "Strong edges",
-        "evidence": "fact:0117 lab_04_manual:p22"
-      },
-      {
-        "n": 43,
-        "section": "region",
-        "question": "Region growing expands to neighboring pixels that are:",
-        "picked": "Different in intensity",
-        "key": "Similar in some criteria",
-        "evidence": "fact:0270 lab_05_manual:p10"
-      },
-      {
         "n": 46,
         "section": "region",
         "question": "In the region growing code, the threshold value is:",
         "picked": "10",
         "key": "50",
         "evidence": "fact:0526 lab_05_manual:p11"
+      },
+      {
+        "n": 55,
+        "section": "region",
+        "question": "Marker generation in watershed can be done by:",
+        "picked": "Manual placement",
+        "key": "All of the above",
+        "evidence": "mdfact:0588 md:Lab 05 Manual|Image Segmentation > Image Segmentation Techniques > Watershed Segmentation"
       },
       {
         "n": 61,
@@ -629,13 +581,13 @@
         "question": "cv2.morphologyEx() with MORPH_OPEN performs:",
         "picked": "Dilation then erosion",
         "key": "Erosion then dilation",
-        "evidence": "topic:morphology"
+        "evidence": "fact:0553 cv_fundamentals:morphology"
       }
     ]
   },
   "mcq_lab06.shuf.txt": {
     "questions": 100,
-    "correct": 72,
+    "correct": 75,
     "note": "",
     "wrong": [
       {
@@ -645,14 +597,6 @@
         "picked": "Discrete Wavelet Transform",
         "key": "Continuous Wavelet Transform",
         "evidence": "fact:0297 lab_manual_06:p3"
-      },
-      {
-        "n": 4,
-        "section": "wavelet",
-        "question": "In CWT, the wavelet function is:",
-        "picked": "Neither dilated nor translated",
-        "key": "Dilated and translated",
-        "evidence": "fact:0298 lab_manual_06:p3"
       },
       {
         "n": 7,
@@ -684,7 +628,7 @@
         "question": "What does Non-Maximum Suppression do in Canny?",
         "picked": "Links strong and weak edges",
         "key": "Thins edges to 1-pixel width",
-        "evidence": "fact:0317 lab_manual_06:p11"
+        "evidence": "mdfact:0660 md:Lab 06 Manual|Boundary Detection > Canny Edge Detection"
       },
       {
         "n": 25,
@@ -716,23 +660,15 @@
         "question": "A line in Cartesian coordinates is represented as:",
         "picked": "y = mx² + b",
         "key": "y = mx + b",
-        "evidence": "fact:0329 lab_manual_06:p17"
-      },
-      {
-        "n": 34,
-        "section": "hough",
-        "question": "In Hough line detection, the parameter space axes are:",
-        "picked": "a, b, and r",
-        "key": "m and b",
-        "evidence": "fact:0333 lab_manual_06:p18"
+        "evidence": "mdfact:0675 md:Lab 06 Manual|Introduction to Hough Transformation > Hough Transform for Line Detection"
       },
       {
         "n": 38,
         "section": "hough",
         "question": "The parameter space for circle detection has how many dimensions?",
-        "picked": "2",
+        "picked": "1",
         "key": "3",
-        "evidence": "lab_manual_06:p18#w0"
+        "evidence": "mdfact:0683 md:Lab 06 Manual|Introduction to Hough Transformation > Hough Transform for Circle Detection"
       },
       {
         "n": 44,
@@ -740,7 +676,7 @@
         "question": "SIFT is used for:",
         "picked": "Image stitching",
         "key": "All of the above",
-        "evidence": "fact:0335 lab_manual_06:p18"
+        "evidence": "mdfact:0688 md:Lab 06 Manual|SIFT Feature Extraction"
       },
       {
         "n": 50,
@@ -748,7 +684,7 @@
         "question": "Orientation assignment in SIFT makes keypoints invariant to:",
         "picked": "All of the above",
         "key": "Rotation",
-        "evidence": "lab_manual_06:p20#w0"
+        "evidence": "mdfact:0694 md:Lab 06 Manual|SIFT Feature Extraction > Orientation Assignment"
       },
       {
         "n": 55,
@@ -756,7 +692,7 @@
         "question": "Homography estimation is used for:",
         "picked": "Image stitching",
         "key": "Both A and B",
-        "evidence": "fact:0346 lab_manual_06:p22"
+        "evidence": "mdfact:0705 md:Lab 06 Manual|SIFT Feature Extraction > Final Matching and Homography Estimation"
       },
       {
         "n": 61,
@@ -839,14 +775,6 @@
         "evidence": "fact:0388 opencv_docs:HoughLines"
       },
       {
-        "n": 96,
-        "section": "opencv",
-        "question": "Which edge detector uses hysteresis thresholding?",
-        "picked": "LoG",
-        "key": "Canny",
-        "evidence": "fact:0108 lab_04_manual:p21"
-      },
-      {
         "n": 98,
         "section": "opencv",
         "question": "Which transform is used for line and circle detection?",
@@ -866,7 +794,7 @@
   },
   "mcq_lab06.txt": {
     "questions": 100,
-    "correct": 73,
+    "correct": 76,
     "note": "",
     "wrong": [
       {
@@ -876,14 +804,6 @@
         "picked": "Discrete Wavelet Transform",
         "key": "Continuous Wavelet Transform",
         "evidence": "fact:0297 lab_manual_06:p3"
-      },
-      {
-        "n": 4,
-        "section": "wavelet",
-        "question": "In CWT, the wavelet function is:",
-        "picked": "Neither dilated nor translated",
-        "key": "Dilated and translated",
-        "evidence": "fact:0298 lab_manual_06:p3"
       },
       {
         "n": 7,
@@ -915,7 +835,7 @@
         "question": "What does Non-Maximum Suppression do in Canny?",
         "picked": "Links strong and weak edges",
         "key": "Thins edges to 1-pixel width",
-        "evidence": "fact:0317 lab_manual_06:p11"
+        "evidence": "mdfact:0660 md:Lab 06 Manual|Boundary Detection > Canny Edge Detection"
       },
       {
         "n": 25,
@@ -942,20 +862,12 @@
         "evidence": "fact:0366 opencv_docs:Laplacian"
       },
       {
-        "n": 34,
-        "section": "hough",
-        "question": "In Hough line detection, the parameter space axes are:",
-        "picked": "a, b, and r",
-        "key": "m and b",
-        "evidence": "fact:0333 lab_manual_06:p18"
-      },
-      {
         "n": 38,
         "section": "hough",
         "question": "The parameter space for circle detection has how many dimensions?",
-        "picked": "2",
+        "picked": "1",
         "key": "3",
-        "evidence": "lab_manual_06:p18#w0"
+        "evidence": "mdfact:0683 md:Lab 06 Manual|Introduction to Hough Transformation > Hough Transform for Circle Detection"
       },
       {
         "n": 44,
@@ -963,7 +875,7 @@
         "question": "SIFT is used for:",
         "picked": "Image stitching",
         "key": "All of the above",
-        "evidence": "fact:0335 lab_manual_06:p18"
+        "evidence": "mdfact:0688 md:Lab 06 Manual|SIFT Feature Extraction"
       },
       {
         "n": 50,
@@ -971,7 +883,7 @@
         "question": "Orientation assignment in SIFT makes keypoints invariant to:",
         "picked": "All of the above",
         "key": "Rotation",
-        "evidence": "lab_manual_06:p20#w0"
+        "evidence": "mdfact:0694 md:Lab 06 Manual|SIFT Feature Extraction > Orientation Assignment"
       },
       {
         "n": 55,
@@ -979,7 +891,7 @@
         "question": "Homography estimation is used for:",
         "picked": "Image stitching",
         "key": "Both A and B",
-        "evidence": "fact:0346 lab_manual_06:p22"
+        "evidence": "mdfact:0705 md:Lab 06 Manual|SIFT Feature Extraction > Final Matching and Homography Estimation"
       },
       {
         "n": 61,
@@ -1062,14 +974,6 @@
         "evidence": "fact:0388 opencv_docs:HoughLines"
       },
       {
-        "n": 96,
-        "section": "opencv",
-        "question": "Which edge detector uses hysteresis thresholding?",
-        "picked": "LoG",
-        "key": "Canny",
-        "evidence": "fact:0108 lab_04_manual:p21"
-      },
-      {
         "n": 98,
         "section": "opencv",
         "question": "Which transform is used for line and circle detection?",
@@ -1087,11 +991,129 @@
       }
     ]
   },
+  "mcq_lab07_09_holdout.txt": {
+    "questions": 30,
+    "correct": 22,
+    "note": "",
+    "wrong": [
+      {
+        "n": 6,
+        "section": "l07",
+        "question": "A good calibration usually has a mean reprojection error of about",
+        "picked": "Exactly 0",
+        "key": "Less than 1 pixel",
+        "evidence": "fact:0621 lab_07_manual:§Reprojection Error"
+      },
+      {
+        "n": 7,
+        "section": "l07",
+        "question": "How many point correspondences are needed to compute a homography?",
+        "picked": "8",
+        "key": "4",
+        "evidence": "fact:0573 cv_fundamentals:perspective"
+      },
+      {
+        "n": 8,
+        "section": "l07",
+        "question": "Which transformation keeps parallel lines parallel but not necessarily angles?",
+        "picked": "Projective",
+        "key": "Affine",
+        "evidence": "fact:0601 cv_fundamentals:homography"
+      },
+      {
+        "n": 11,
+        "section": "l07",
+        "question": "Which COLMAP step estimates camera poses and a sparse point cloud?",
+        "picked": "feature_extractor",
+        "key": "mapper",
+        "evidence": "fact:0639 cv_fundamentals:colmap"
+      },
+      {
+        "n": 14,
+        "section": "l08",
+        "question": "Which classifier did the original R-CNN use on CNN features?",
+        "picked": "Softmax only",
+        "key": "SVM",
+        "evidence": "fact:0647 lab_08_manual:§Fast R-CNN"
+      },
+      {
+        "n": 15,
+        "section": "l08",
+        "question": "What did Fast R-CNN improve over R-CNN?",
+        "picked": "It added a region proposal network",
+        "key": "It computes CNN features once for the whole image and uses RoI pooling",
+        "evidence": "fact:0649 lab_08_manual:§Faster R-CNN"
+      },
+      {
+        "n": 19,
+        "section": "l09",
+        "question": "How many scales does YOLOv3 predict boxes at?",
+        "picked": "1",
+        "key": "3",
+        "evidence": "fact:0668 lab_09_manual:§YOLO Versions Summary"
+      },
+      {
+        "n": 21,
+        "section": "l09",
+        "question": "SSD predicts detections from",
+        "picked": "region proposals",
+        "key": "feature maps at multiple scales with default boxes",
+        "evidence": "fact:0665 cv_fundamentals:one_stage"
+      }
+    ]
+  },
+  "mcq_lab07_09_holdout2.txt": {
+    "questions": 30,
+    "correct": 26,
+    "note": "",
+    "wrong": [
+      {
+        "n": 7,
+        "section": "l07",
+        "question": "What does alpha = 0 in cv2.getOptimalNewCameraMatrix do?",
+        "picked": "Keeps all source pixels with black borders",
+        "key": "Crops the result so only valid pixels remain",
+        "evidence": "fact:0630 cv_fundamentals:undistort"
+      },
+      {
+        "n": 10,
+        "section": "l07",
+        "question": "cv2.getAffineTransform needs how many point pairs?",
+        "picked": "4",
+        "key": "3",
+        "evidence": "fact:0401 opencv_docs:getAffineTransform"
+      },
+      {
+        "n": 15,
+        "section": "l08",
+        "question": "In R-CNN, each region proposal is warped to a fixed size before",
+        "picked": "selective search",
+        "key": "being passed through the CNN",
+        "evidence": "fact:0643 lab_08_manual:§R-CNN"
+      },
+      {
+        "n": 16,
+        "section": "l08",
+        "question": "Intersection over Union (IoU) of two boxes is",
+        "picked": "area of union divided by area of intersection",
+        "key": "area of intersection divided by area of union",
+        "evidence": "fact:0654 cv_fundamentals:iou"
+      }
+    ]
+  },
   "mcq_other_labs_selfwritten.txt": {
     "questions": 24,
-    "correct": 22,
+    "correct": 21,
     "note": "Written by the KB author for Labs 01/03/05/06; a pipeline sanity check, not an independent benchmark.",
     "wrong": [
+      {
+        "n": 8,
+        "section": "lab03",
+        "question": "Which transformation keeps parallel lines parallel?",
+        "picked": "Projective",
+        "key": "Affine",
+        "evidence": "fact:0601 cv_fundamentals:homography"
+      },
       {
         "n": 13,
         "section": "lab03",

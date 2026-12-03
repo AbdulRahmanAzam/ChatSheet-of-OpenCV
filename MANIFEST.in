@@ -7,3 +7,6 @@ include outputs/cv_knowledge_base/search.py
 include outputs/cv_knowledge_base/knowledge.sqlite
 recursive-include outputs/cv_knowledge_base/records *.jsonl *.json
 recursive-include outputs/cv_knowledge_base/solutions *.py
+recursive-include outputs/cv_knowledge_base/manuals *.md
+recursive-include outputs/cv_knowledge_base/lab_solutions *.py *.md
+recursive-include outputs/cv_knowledge_base/recipes *.py

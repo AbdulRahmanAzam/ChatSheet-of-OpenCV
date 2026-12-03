@@ -1,0 +1,31 @@
+# Theory questions on Labs 07-09 for `ask`, written 2026-12-03 before scoring. Format: question | regex the answer must contain
+What are the intrinsic parameters of a camera? | focal|principal point|fx
+What are extrinsic parameters? | rotation|translation|position and orientation
+What does COLMAP mapper do? | pose|sparse|registration|triangulat
+What is reprojection error? | distance|projected|reproject
+Why do we use homogeneous coordinates? | matrix multiplication|translation
+What is radial distortion? | k1|barrel|radial
+What is tangential distortion caused by? | parallel|lens
+How many points are needed to compute a homography? | 4|four
+What does an affine transformation preserve? | parallel
+What is structure from motion? | 3D|overlapping|viewpoints
+What is bundle adjustment? | reprojection|refin
+What is the role of RoI pooling in Fast R-CNN? | fixed|same size
+Why is Faster R-CNN faster than Fast R-CNN? | Region Proposal Network|RPN
+What classifier does R-CNN use? | SVM
+What is non-maximum suppression? | overlap|duplicate|IoU
+What is IoU? | intersection|union
+How does YOLO detect objects? | single|one pass|grid
+What backbone does YOLOv3 use? | Darknet-53
+What is SSD? | single shot|multiple feature maps|default boxes
+Why does RetinaNet use focal loss? | imbalance|hard
+What is a feature pyramid network? | scale|pyramid|small
+What is zero-shot learning? | never seen|unseen|semantic
+What is few-shot learning? | small number|few examples|2-50
+What is a Siamese network? | shared weights|same network|similarity
+What is pose estimation? | key ?points|joints
+How is the elbow angle computed from pose keypoints? | vector|arccos|dot|angle between
+Which detector is best for real-time detection? | YOLO
+Which detector is better for small objects? | RetinaNet|FPN
+What is the difference between one-stage and two-stage detectors? | proposal|single
+What is a prototype in prototypical networks? | mean|average

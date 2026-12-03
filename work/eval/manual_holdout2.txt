@@ -1,0 +1,65 @@
+# Second frozen hold-out for the typed manuals. Written 2026-12-03 AFTER the manual import was built but BEFORE
+# it was ever run; the system was not changed after its first run. Paraphrased on purpose.
+# Format: question | regex the answer must contain (case-insensitive)
+
+# ---- Lab 01
+What is a pixel? | smallest unit|picture element
+What does optical flow estimate? | motion
+Define homography in one sentence. | planar|same plane|two images
+What does SURF stand for and how is it different from SIFT? | speeded.up|faster
+Name some essential libraries for computer vision. | opencv
+How is computer vision used in autonomous vehicles? | pedestrians|traffic signs|lane
+What is image registration? | align
+What is a feature map? | convolutional filter
+
+# ---- Lab 05
+What is the goal of image segmentation? | partition|non-overlapping|regions
+When is adaptive thresholding the right choice? | varying light|lighting|local
+When does Otsu's method work best? | bimodal
+How does region growing work? | seed
+Which segmentation method is suited to touching or overlapping objects? | watershed
+How is graph theory used in segmentation? | nodes|graph cut|spanning tree
+Give a real-life use of segmentation in satellite imagery. | land cover|deforestation|urban
+Which clustering methods are used for segmentation? | k.means|mean.shift
+
+# ---- Lab 06
+Which wavelet families does the DWT use? | daubechies|haar|symlet
+What is the Morlet wavelet used for? | oscillatory|CWT|continuous
+What is the wavelet packet transform? | subbands|extension of the DWT|flexible
+Who introduced the Hough transform and when? | paul hough|1962
+In Hough line detection, what do the peaks in parameter space represent? | lines
+How does the LoG operator find edges? | zero.crossing
+How many kernels does Sobel edge detection use and of what size? | two 3x3|3x3
+Why is the inverse wavelet transform needed? | reconstruct
+
+# ---- Lab 07
+Why are homogeneous coordinates useful for transformations? | matrix multiplication
+What is a 3D transformation? | x, y, and z|three axes|depth
+What do the rotation vectors and translation vectors from calibrateCamera describe? | rvecs|rotation|extrinsic|translation
+What does cv2.undistort do in the calibration procedure? | undistort|distortion
+Why should calibration images avoid motion blur? | tripod|blur
+What does Multi-View Stereo have to do with COLMAP? | multi.view stereo|MVS
+What are the steps of COLMAP incremental reconstruction? | triangulation|bundle adjustment|registration
+How do you convert pixel coordinates to normalized camera coordinates? | K\^?-1|inverse
+Show code that finds and draws chessboard corners | drawChessboardCorners
+
+# ---- Lab 08
+What does the RPN produce in Faster R-CNN? | proposals
+Which classifier does R-CNN use for the region features? | SVM
+What is the limitation of Faster R-CNN in the comparison table? | previous system|one after the other|object proposal takes time
+What does the xmin column in train.csv mean? | x-?coordinate
+How many RBC annotations does the BCCD training data have? | 2909
+Which file is run to test the Faster R-CNN model on new images? | test_frcnn
+What is the lab task for Lab 08? | dataset of your choice|R-CNN
+
+# ---- Lab 09
+What is a one-stage object detector? | single (forward )?pass|one.stage
+In which year was YOLOv1 released? | 2016
+Which YOLO version introduced Mish activation and mosaic augmentation? | v4|YOLOv4
+What does YOLOv8 unify? | segmentation|pose
+Which organisation developed RetinaNet? | facebook|FAIR
+What are the use cases of pose estimation? | fitness|gesture|sports
+What is the difference between one-shot and few-shot learning? | one example|small number|2.50
+Show code that captures frames from a webcam with OpenCV for YOLO | VideoCapture
+Write code for SSD object detection with TensorFlow | saved_model|tf\.
+Write code to classify a query by cosine similarity to class prototypes | cosine_similarity

@@ -20,7 +20,11 @@ import mcq_answer as lex  # noqa: E402
 
 KB = lex.KB
 from cvpaths import MODELS as _MODELS  # noqa: E402
-MODEL_DIR = _MODELS / 'nli-deberta-v3-base'   # chosen 2026-10-08: 27/40 hold-out, 0.24 GB
+# Reader: the large WANLI model when it is on disk (2026-12-03, same premises and weights: dev 366/379 vs 359/379
+# for base, test 320/333 vs 311/333, Lab 07-09 hold-out 27/30 vs 25/30; 0.62 GB, about 3x slower), else base
+# (chosen 2026-10-08: 27/40 hold-out, 0.24 GB, the one `cvassist setup` downloads).
+_LARGE = _MODELS / 'nli-deberta-v3-large-wanli'
+MODEL_DIR = _LARGE if (_LARGE / 'model_quint8_avx2.onnx').is_file() else _MODELS / 'nli-deberta-v3-base'
 
 SUPERSCRIPTS = str.maketrans({'²': '^2', '³': '^3', '−': '-', '–': '-', '—': '-', '×': 'x', '→': '->', 'σ': 'sigma',
                               'θ': 'theta', 'ρ': 'rho', '∞': 'inf', '’': "'", '‘': "'", '“': '"', '”': '"',

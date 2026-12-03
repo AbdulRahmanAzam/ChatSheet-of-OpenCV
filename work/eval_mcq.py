@@ -18,6 +18,9 @@ def main():
     report = {}
     for path in sorted((HERE / 'eval').glob('mcq_*.txt')):
         rows = [l.split('|') for l in path.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
+        if not all(len(r) >= 4 for r in rows):          # not the one-line section|question|options|key format
+            print(f'{path.name}: skipped (not in section|question|A|B|...|key format; use quiz.py)')
+            continue
         wrong = []
         for n, (section, q, *opts, key) in enumerate(rows, 1):
             k, _, evidence = answer(index, q, opts)

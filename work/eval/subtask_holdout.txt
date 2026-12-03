@@ -1,0 +1,36 @@
+# Small single-operation requests, written BEFORE the snippet library existed. Frozen: measure only, never tune on it.
+# Format: expected | query      (expected = snippet id, or a lab task id when the request IS a lab task)
+yolov3 | how do I use yolo v3 to find objects in a picture, give me python code
+ssd | object detection code using single shot multibox detector
+retinanet | python code for retinanet detector with resnet50 fpn
+faster_rcnn | faster rcnn pretrained coco inference on one image in pytorch
+yolo_webcam | open my laptop camera and run yolo on every frame
+yolo_train | how to fine tune ultralytics yolo on custom labelled images, code please
+pose_image | detect human body keypoints in a photo and draw the skeleton
+pose_angle | compute the angle at the knee from three keypoints
+calibrate | camera calibration code with a 9x6 checkerboard
+undistort | remove lens distortion from a photo with cv2.undistort
+chessboard_corners | find the inner corners of a checkerboard and refine them with cornerSubPix
+reproj_error | how to compute mean reprojection error with projectPoints
+perspective_warp | warpPerspective example with getPerspectiveTransform
+rotation_3d | 3d rotation matrix about the z axis applied to points in numpy
+homogeneous | write a function that turns cartesian points into homogeneous form and back
+sfm_two_view | essential matrix and recoverPose between two views then triangulatePoints
+colmap | colmap commands for feature extraction, matching and mapper
+hsv | change an image from BGR to HSV and show the three channels
+hsv_mask | keep only the blue objects using an HSV range mask
+siamese | pytorch siamese network for one shot learning
+yolo_world | detect objects by text prompt with yolo world
+rcnn_selective | selective search region proposals in opencv contrib
+wavelet_denoise | haar wavelet decomposition and soft thresholding of a noisy signal
+bg_subtract | separate moving people from the background in a video
+hough_circles | find round objects using hough circle transform code
+hough_lines | HoughLinesP example to draw line segments on an image
+sift_match | SIFT keypoint matching with BFMatcher knnMatch and Lowe ratio
+orb_match | ORB feature matching between two photos with hamming distance
+lbp | local binary pattern code with numpy
+hog | HOG descriptor with skimage or opencv for one image
+glcm | gray level co-occurrence matrix texture features
+kmeans | cv2.kmeans to reduce an image to 8 colors
+L05-T07 | lab 5 task 7
+L06-T07 | coins detection and counting with hough circle transform on images of coins of various sizes

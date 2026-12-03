@@ -1,0 +1,42 @@
+# Small, single-operation requests (dev set for the snippet library). Format: expected | query
+# expected = snippet id, lab task id, "planner" (a classic-CV recipe is fine) or "manual" (manual code is fine)
+yolov3 | write code to detect objects with YOLOv3
+yolov3 | run yolov3 on an image and draw boxes with labels and confidence
+yolov3 | object detection using yolov3 weights and cfg in opencv dnn
+ssd | run SSD object detection on an image
+ssd | detect objects with a pretrained SSD MobileNet model
+retinanet | load a pretrained RetinaNet in PyTorch and detect objects
+retinanet | retinanet object detection code with torchvision
+faster_rcnn | detect objects in an image with a pretrained Faster R-CNN from torchvision
+yolo_webcam | yolov8 webcam object detection
+yolo_webcam | real time object detection from webcam using ultralytics yolo
+yolo_train | train yolov8 on my own custom dataset
+yolo_world | zero shot object detection with yolo world for custom class names
+pose_image | pose estimation with mediapipe on an image
+pose_webcam | real time pose estimation from webcam with skeleton
+pose_angle | calculate the elbow angle from pose landmarks
+calibrate | calibrate a camera with chessboard images
+calibrate | find camera matrix and distortion coefficients from checkerboard photos
+undistort | undistort an image using the camera matrix and distortion coefficients
+reproj_error | compute the reprojection error after camera calibration
+chessboard_corners | detect and draw chessboard corners in an image
+perspective_warp | apply a perspective transform to an image with four source and destination points
+rotation_3d | rotate a 3D point cloud around the x y and z axes with rotation matrices
+homogeneous | convert 2D points to homogeneous coordinates and back
+sfm_two_view | estimate camera pose and triangulate 3D points from two images
+colmap | run colmap sparse reconstruction from the command line
+hsv | convert an image to the hsv color space
+hsv_mask | create a mask for red pixels using inRange in HSV
+siamese | siamese network with contrastive loss in pytorch
+prototypes | few shot learning with class prototypes
+rcnn_selective | region proposals with selective search
+wavelet_denoise | denoise a 1D signal with the haar wavelet transform
+bg_subtract | background subtraction on a video with MOG2
+hough_circles | detect circles with HoughCircles
+hough_lines | detect straight lines with the probabilistic hough transform
+sift_match | match SIFT features between two images with the ratio test
+orb_match | match ORB features between two images
+lbp | compute the local binary pattern histogram of an image
+hog | compute HOG features of an image
+glcm | compute GLCM texture features contrast and homogeneity
+kmeans | k means color quantization of an image with k equal to 4

@@ -1,0 +1,32 @@
+# 30 MCQs on Labs 07-09 (3D vision, calibration, R-CNN family, YOLO/SSD/RetinaNet, pose, few-shot), written
+# 2026-12-03 BEFORE scoring, without looking at the engine's evidence. Frozen hold-out: measure only, never tune on it.
+l07|How many inner corners does a chessboard with 10 x 7 squares have?|10 x 7|9 x 6|11 x 8|8 x 5|B
+l07|Which OpenCV function refines detected chessboard corners to sub-pixel accuracy?|cv2.findChessboardCorners|cv2.cornerSubPix|cv2.drawChessboardCorners|cv2.goodFeaturesToTrack|B
+l07|What does cv2.calibrateCamera return besides the RMS error?|Only the camera matrix|Camera matrix, distortion coefficients, rotation and translation vectors|A homography for each image|A disparity map|B
+l07|Which coefficients model radial lens distortion?|p1 and p2|k1, k2 and k3|fx and fy|cx and cy|B
+l07|What do cx and cy in the camera matrix represent?|The focal lengths|The principal point|The skew|The distortion center offsets in mm|B
+l07|A good calibration usually has a mean reprojection error of about|Less than 1 pixel|10 to 20 pixels|Exactly 0|More than 50 pixels|A
+l07|How many point correspondences are needed to compute a homography?|2|3|4|8|C
+l07|Which transformation keeps parallel lines parallel but not necessarily angles?|Rigid|Similarity|Affine|Projective|C
+l07|In homogeneous coordinates the 2D point (x, y) is written as|(x, y, 0)|(x, y, 1)|(1, x, y)|(x, y, x*y)|B
+l07|What is COLMAP mainly used for?|Image classification|Structure-from-Motion and Multi-View Stereo 3D reconstruction|Object detection|Image compression|B
+l07|Which COLMAP step estimates camera poses and a sparse point cloud?|feature_extractor|exhaustive_matcher|mapper|stereo_fusion|C
+l07|Which OpenCV function recovers rotation and translation from an essential matrix?|cv2.findHomography|cv2.recoverPose|cv2.solvePnP|cv2.undistort|B
+l08|What does R-CNN use to generate region proposals?|Region Proposal Network|Selective search|Sliding window only|Anchor boxes on a grid|B
+l08|Which classifier did the original R-CNN use on CNN features?|Softmax only|SVM|Random forest|k-NN|B
+l08|What did Fast R-CNN improve over R-CNN?|It added a region proposal network|It computes CNN features once for the whole image and uses RoI pooling|It removed bounding box regression|It uses no CNN|B
+l08|What replaces selective search in Faster R-CNN?|RoI pooling|Region Proposal Network|Non-maximum suppression|Feature pyramid network|B
+l08|Faster R-CNN is a|one-stage detector|two-stage detector|segmentation network|pose estimator|B
+l09|YOLO is called a one-stage detector because it|uses one image only|predicts boxes and classes in a single network pass|has one layer|detects one object|B
+l09|How many scales does YOLOv3 predict boxes at?|1|2|3|5|C
+l09|What backbone does YOLOv3 use?|VGG16|Darknet-53|ResNet-50|MobileNetV2|B
+l09|SSD predicts detections from|only the last feature map|feature maps at multiple scales with default boxes|region proposals|a sliding window on the image|B
+l09|What problem does the focal loss in RetinaNet address?|Slow inference|Class imbalance between easy background and hard objects|Small images|Lack of anchors|B
+l09|RetinaNet combines a ResNet backbone with a|Region Proposal Network|Feature Pyramid Network|Recurrent network|Siamese network|B
+l09|Which model is usually the best choice for real-time detection on a webcam?|RetinaNet|YOLO|R-CNN|Selective search|B
+l09|Non-maximum suppression is used to|increase the number of boxes|remove overlapping duplicate boxes of the same object|resize images|train the backbone|B
+l09|How many body landmarks does MediaPipe Pose return?|17|21|33|68|C
+l09|How is the angle at the elbow computed from pose keypoints?|From the distance between wrist and shoulder only|From the angle between vectors elbow-shoulder and elbow-wrist|From the elbow's x coordinate|From the visibility score|B
+l09|In few-shot learning a class prototype is|a random sample of the class|the mean feature vector of the support examples of that class|the largest image of the class|the class label|B
+l09|A Siamese network|uses two different networks with different weights|uses the same network with shared weights on two inputs|needs thousands of examples per class|only works on text|B
+l09|Contrastive loss pulls together pairs that are|from different classes|from the same class|randomly chosen|unlabeled|B

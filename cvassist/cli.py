@@ -4,7 +4,7 @@
     python cvassist.py <command> --help     # details of one command
 """
 from pathlib import Path
-import argparse, os, sys
+import argparse, os, re, sys
 
 PKG = Path(__file__).resolve().parent
 WORK = PKG / 'work' if (PKG / 'work').is_dir() else PKG.parent / 'work'   # pip install / repo checkout
@@ -24,7 +24,10 @@ COMMANDS
   mcq      Answer multiple-choice questions: type them, paste them, or give a file
   plan     Full step-by-step plan for a task (every step: why, settings, code, warnings, manual facts)
   search   Look up topics in the knowledge base
-  code     EXPERIMENTAL: write new code for a custom "write solve(img) that ..." question
+  lab      The course lab tasks: list them, or one task with its complete tested solution (--save)
+  recipe   Focused tested scripts for one operation: yolov3, ssd, retinanet, pose, calibrate ... (--save)
+  manual   Read the lab manuals (Labs 01, 03-09) word for word: one section, a whole lab, or the contents
+  code    EXPERIMENTAL: write new code for a custom "write solve(img) that ..." question
   setup    Download the model files once (also happens on first use), smallest first:
              answer re-ranker 16 MB, MCQ reader 197 MB, code model 1.1 GB
            A download that fails or is stopped (Ctrl+C) is resumed next time; the others still work.
@@ -42,6 +45,14 @@ EXAMPLES
   cvassist mcq mcqs.txt             (answers printed; add --out answers.md for a sheet file)
   cvassist plan "Count the coins using Hough circles" --out plan.md --script solution.py
   cvassist search "ratio test"
+  cvassist ask "What replaces selective search in Faster R-CNN?"
+  cvassist ask "Write code to calibrate a camera using checkerboard images"
+  cvassist ask "run yolov3 on an image"      (single operations get a focused tested script)
+  cvassist recipe                             (list of focused scripts; cvassist recipe ssd --save)
+  cvassist lab 9                              (tasks of Lab 09; cvassist lab L09-T02 --save)
+  cvassist manual "camera calibration"        (the manual's own section, with its code)
+  cvassist manual --lab 9                     (the whole Lab 09 manual)
+  cvassist manual                             (contents of every manual)
   cvassist check
 
 HOW TO PHRASE AN ASK QUESTION
@@ -157,9 +168,82 @@ def cmd_mcq(a):
 
 
 def cmd_plan(a):
+    ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
+    import ask
+    q = Path(a.task).read_text(encoding='utf-8') if Path(a.task).is_file() else a.task
+    kind, rec = ask.route(q)
+    if kind:                                  # a course lab task or a focused recipe: complete, tested script
+        text = ask.answer(q)
+        if a.out:
+            Path(a.out).write_text(text, encoding='utf-8')
+            print('plan ->', a.out)
+        else:
+            print(text)
+        if a.script:
+            import recipes
+            Path(a.script).write_text(recipes.adapt(rec, q) if kind == 'recipe' else rec['code'], encoding='utf-8')
+            print('script ->', a.script)
+        return
     import planner
     argv = [a.task] + (['--out=' + a.out] if a.out else []) + (['--script=' + a.script] if a.script else [])
     planner.main(argv)
+
+
+def cmd_lab(a):
+    import labtasks
+    words = ' '.join(a.which).strip()
+    if not words:
+        print(labtasks.listing())
+        return
+    if re.fullmatch(r'\d{1,2}', words):                 # "cvassist lab 5": every task of that lab
+        recs = [r for r in labtasks.records() if r['lab'] == int(words)]
+        if not recs:
+            sys.exit(f'No lab {words}. Run  cvassist lab  for the list.')
+        print('\n'.join(f"- `{r['id']}` {r['title']}" for r in recs))
+        return
+    q = words if re.search(r'[a-z]', words, re.I) else 'lab ' + words.replace(' ', ' task ', 1)
+    rec = labtasks._ref(q) or labtasks._ref('lab ' + words)
+    if rec is None:
+        ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
+        import ask
+        rec = ask.lab_task(words)
+    if rec is None:
+        sys.exit('No lab task matches. Run  cvassist lab  for the list (ids like L05-T03, or "5 3").')
+    text = labtasks.answer(rec, words)
+    if a.out:
+        Path(a.out).write_text(text, encoding='utf-8')
+        print('answer ->', a.out)
+    else:
+        print(text)
+    if a.save:
+        Path(rec['file']).write_text(rec['code'], encoding='utf-8')
+        print('script ->', rec['file'], file=sys.stderr)
+
+
+def cmd_recipe(a):
+    import recipes
+    words = ' '.join(a.which).strip()
+    if not words:
+        print(recipes.listing())
+        return
+    rec = recipes.by_id(words.lower().replace(' ', '_').replace('-', '_'))
+    if rec is None:
+        ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
+        import ask
+        rr = ask.reranker()
+        found = recipes.match(words, rr.scores if rr else None)
+        rec = found[0] if found else None
+    if rec is None:
+        sys.exit('No recipe matches. Run  cvassist recipe  for the list.')
+    text = recipes.answer(rec, '' if recipes.by_id(words) else words)
+    if a.out:
+        Path(a.out).write_text(text, encoding='utf-8')
+        print('answer ->', a.out)
+    else:
+        print(text)
+    if a.save:
+        Path(rec['id'] + '.py').write_text(recipes.adapt(rec, words), encoding='utf-8')
+        print('script ->', rec['id'] + '.py', file=sys.stderr)
 
 
 def cmd_search(a):
@@ -172,6 +256,17 @@ def cmd_search(a):
         rec = r['record']
         text = (rec.get('answer') or rec.get('statement') or rec.get('text') or rec.get('summary') or '')[:300]
         print(f"- [{r['kind']}] {r['title']}" + ('' if text.strip() == str(r['title']).strip() else f'\n  {text}') + '\n')
+
+
+def cmd_manual(a):
+    ensure_models(['ms-marco-MiniLM-L-6-v2'], required=False)
+    import ask
+    text = ask.manual_lookup(' '.join(a.query), lab=a.lab)
+    if a.out:
+        Path(a.out).write_text(text, encoding='utf-8')
+        print('manual text ->', a.out)
+    else:
+        print(text)
 
 
 def cmd_code(a):
@@ -250,10 +345,34 @@ def main(argv=None):
     s.add_argument('--script', help='also save the runnable Python script to this file')
     s.set_defaults(fn=cmd_plan)
 
+    s = sub.add_parser('lab', help='the course lab tasks: list them, or show one with its complete tested solution',
+                       description='No words: the list of all lab tasks. A lab number: its tasks. An id ("L05-T03", '
+                                   '"5 3", "7 q1e") or the task wording: approach, written answers and full script.')
+    s.add_argument('which', nargs='*', help='e.g. L05-T03, "5 3", "lab 7 q2", or words of the task')
+    s.add_argument('--save', action='store_true', help='also save the solution script in the current folder')
+    s.add_argument('--out', help='save the answer (markdown) to this file')
+    s.set_defaults(fn=cmd_lab)
+
+    s = sub.add_parser('recipe', help='focused tested scripts for single operations (YOLOv3, SSD, calibration, ...)',
+                       description='No words: the list of recipes. An id ("yolov3") or words ("run ssd on an image"): '
+                                   'the script with how it works and how to run it.')
+    s.add_argument('which', nargs='*', help='e.g. yolov3, calibrate, or words describing the operation')
+    s.add_argument('--save', action='store_true', help='also save the script in the current folder')
+    s.add_argument('--out', help='save the answer (markdown) to this file')
+    s.set_defaults(fn=cmd_recipe)
+
     s = sub.add_parser('search', help='look up topics in the knowledge base')
     s.add_argument('query')
     s.add_argument('--limit', type=int, default=5)
     s.set_defaults(fn=cmd_search)
+
+    s = sub.add_parser('manual', help='read the lab manuals: a section, a whole lab, or the list of sections',
+                       description='Prints the manual text exactly as written (with its code). No words: list of all '
+                                   'sections. Words: the best-matching section. --lab N: the whole manual of lab N.')
+    s.add_argument('query', nargs='*', help='what to look up, e.g. "camera calibration" or "faster r-cnn"')
+    s.add_argument('--lab', help='print the whole manual of this lab number (1, 3-9)')
+    s.add_argument('--out', help='save to this file instead of printing')
+    s.set_defaults(fn=cmd_manual)
 
     s = sub.add_parser('code', help='EXPERIMENTAL: new code for a custom question (needs the optional code model)',
                        description='Writes code for a question like: Write solve(img) that ... returns ... . The code is '

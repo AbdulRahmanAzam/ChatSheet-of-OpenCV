@@ -17,7 +17,7 @@ def stem(token):
     return token
 
 
-def search(query,limit=5,include_raw=False,include_appendix=False):
+def search(query,limit=5,include_raw=False,include_appendix=False,kinds=None):
     if not query.strip(): return []
     query=re.sub(r'\bscar\b','scharr',query,flags=re.I)
     query=re.sub(r'BruteForceMatcher','BFMatcher',query,flags=re.I)
@@ -34,7 +34,8 @@ def search(query,limit=5,include_raw=False,include_appendix=False):
             WHERE search_index MATCH ?
               AND (? OR r.kind != 'raw_page')
               AND (? OR r.scope = 'core')
-            ORDER BY score LIMIT ?''',(phrase,int(include_raw),int(include_appendix),max(1,min(int(limit),100)))).fetchall()
+              AND (? OR r.kind IN (SELECT value FROM json_each(?)))
+            ORDER BY score LIMIT ?''',(phrase,int(include_raw),int(include_appendix),int(not kinds),json.dumps(list(kinds or [])),max(1,min(int(limit),100)))).fetchall()
         return [dict(id=r['id'],kind=r['kind'],title=r['title'],record=json.loads(r['payload'])) for r in rows]
     finally: conn.close()
 

@@ -1,0 +1,90 @@
+# Frozen hold-out for the typed lab manuals (Labs 01-09 + Lab 03 notebook).
+# Written 2026-12-03 from the manual text BEFORE the manual-import code was built. Do not edit to make it pass.
+# Format: question | regex the answer must contain (case-insensitive)
+# Scored by work/eval_manual.py on the normal `ask` answer.
+
+# ---- Lab 07: transformations, calibration, perspective, COLMAP
+What do homogeneous coordinates add to a 2D point and why? | \(x, ?y, ?1\)|extra dimension
+Which transformations keep parallel lines parallel? | affine
+What is a homography used for, for example with a photo of a book taken at an angle? | top-down|perspective
+What is the intrinsic camera matrix K made of? | f_?x|focal
+What does the skew parameter s in the intrinsic matrix usually equal? | usually 0|\bs\b.*\b0\b
+What is the principal point in camera calibration? | c_?x|principal point|image cent
+What do extrinsic parameters describe? | rigid transform|world coordinates to camera coordinates|rotation.*translation
+How does OpenCV represent lens distortion coefficients? | k1, ?k2, ?p1, ?p2, ?k3
+What are the two kinds of lens distortion in the calibration model? | tangential
+What value of mean reprojection error is considered good? | 0\.5|1\.0 pixel
+How many checkerboard images should be captured for calibration? | 15.30|10.20
+Which OpenCV function refines chessboard corners to sub-pixel accuracy? | cornerSubPix
+Which function detects the inner corners of a checkerboard? | findChessboardCorners
+What does cv2.calibrateCamera return? | mtx|camera matrix
+What is the full 3x4 projection matrix P? | K\s*\[\s*R\s*\|\s*t\s*\]|P\s*=\s*K
+What is perspective projection? | pinhole|smaller as they move farther|farther away
+What is COLMAP? | structure.from.motion
+What are the three stages of a Structure-from-Motion system? | feature (detection|matching)
+What does Structure-from-Motion take as input and produce as output? | overlapping images|3-?D reconstruction
+Write code to calibrate a camera using checkerboard images | calibrateCamera
+Show the code that applies a perspective tilt to an image with getPerspectiveTransform | warpPerspective
+
+# ---- Lab 08: R-CNN family
+How does R-CNN generate region proposals? | selective search
+Why is R-CNN slow? | each region|separately|multiple steps
+How is Fast R-CNN different from R-CNN? | entire image|whole image|single model|only once
+What replaces selective search in Faster R-CNN? | region proposal network|RPN
+What does the RoI pooling layer do in Faster R-CNN? | same size
+What is the prediction time per image of Faster R-CNN in the comparison table? | 0\.2 seconds
+How many regions does R-CNN extract from each image? | 2000|2k
+What is the prediction time of R-CNN per image? | 40.50 seconds
+What is the limitation of Fast R-CNN? | selective search
+What dataset is used in the Faster R-CNN lab? | BCCD|blood cell
+What three classes are detected in the blood cell problem? | platelets
+What annotation format does keras-frcnn expect? | filepath, ?x1, ?y1, ?x2, ?y2, ?class_name
+How many training images does the BCCD train.csv contain? | 254
+Which command trains the Faster R-CNN model in keras-frcnn? | train_frcnn\.py
+Write code to convert the train.csv annotations to the keras-frcnn text format | annotate\.txt
+Show code to draw the ground-truth bounding boxes of blood cells on an image | patches\.Rectangle|add_patch
+
+# ---- Lab 09: YOLO, SSD, RetinaNet, ZSL/OSL/FSL, pose
+Why is YOLO faster than traditional detectors? | single pass|one pass
+Who developed YOLO? | Redmon
+Which YOLO version removed NMS? | v10|YOLOv10
+Which backbone does YOLOv3 use? | Darknet-53
+What did YOLOv2 add? | anchor boxes|batchnorm
+What is SSD? | single shot|multiple feature maps
+Which backbone does SSD use? | VGG16|MobileNet
+What problem does RetinaNet's focal loss solve? | class imbalance|hard
+Which backbone does RetinaNet use? | ResNet|FPN
+What is zero-shot learning? | never seen|semantic
+What network is typically used for one-shot learning? | siamese
+How many examples per class does few-shot learning use? | 2.50
+What methods does few-shot learning often use? | prototypical|MAML
+What is pose estimation? | key ?points|joints
+Which tools are used for pose estimation? | mediapipe|openpose|hrnet
+Write code for real-time YOLO object detection from the webcam | YOLO\(
+Show code for pose estimation with mediapipe | mp\.solutions\.pose|mediapipe
+Write the contrastive loss for a Siamese network | pairwise_distance|contrastive
+Show code to compute class prototypes for few-shot learning | prototype
+Load a pretrained RetinaNet model in PyTorch | retinanet_resnet50_fpn
+
+# ---- Lab 03 notebook
+Write code to rotate an image by 45 degrees about its centre | getRotationMatrix2D
+How do you shear an image along the x axis with warpAffine? | kx|\[1, ?kx|shear
+Write code to scale an image 3 times with cv2.resize | fx=|INTER_LINEAR
+What is a rigid transformation? | rotation.*translation|distance|rigid
+
+# ---- Labs 01-06 (original labs, now from the typed manuals)
+What is the difference between computer vision and image processing? | image processing|understand
+List the fundamental steps of digital image processing | acquisition
+What does histogram equalization do? | contrast
+In the 2x2 transformation matrix, what does element b control? | shear
+What is the limitation of linear transformations that homogeneous coordinates solve? | origin|translation
+What does the denominator do in a projective transformation? | perspective|farther|divid
+What is LBP? | local binary pattern
+What is the difference between valid and same convolution? | padding
+What are the steps of the Canny edge detector? | hysteresis
+What is Otsu's thresholding? | automatic|threshold
+What is watershed segmentation? | marker|basin|flood
+What are active contour models? | snake
+What is the discrete wavelet transform? | wavelet
+How does the Hough transform detect lines? | rho|theta|accumul|vot
+What is Lowe's ratio test in SIFT matching? | ratio|0\.7|0\.75|0\.8

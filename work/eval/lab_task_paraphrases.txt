@@ -1,0 +1,73 @@
+# Student-style rewordings of lab tasks, written BEFORE the lab-task matcher existed. Do not edit to make it pass.
+# Format: expected task id | query     (expected "none" = must NOT be answered as a lab task)
+L01-T01 | make a python class for a grocery list with add, remove and total cost, handle removing missing items
+L01-T02 | student records in nested dictionaries, find student with best average grade and search by major
+L01-T03 | load an image safely with imread, check None, show it in matplotlib with RGB colors and a fancy title
+L01-T04 | draw 5 concentric circles alternating colours on a black numpy canvas with a bounding rectangle and print the centre
+L01-T05 | heavy 25x25 gaussian blur then crop a 100x100 roi from the centre of original and blurred, show side by side
+L01-T06 | semi transparent blue banner over the bottom 20 percent of a photo with addWeighted and a title using putText
+L01-T07 | compare global and adaptive threshold on a document then rotate the adaptive result 45 degrees with scale 0.8
+L01-T08 | cut a circle from one image and the background from another using bitwise and, not, or after resizing both to 500x500
+L01-T09 | put the R G B channels of an image in a pandas dataframe and describe them
+L02-T01 | enhance an underexposed chest xray: equalize, jet colormap, color balance, threshold dense tissue, log and gamma
+L02-T02 | fuse a CT and MRI heart slice with addWeighted, CT weighted more, after equalizing and colormapping both
+L02-T03 | process an echocardiogram mp4 frame by frame with equalization, colormap, log and gamma and show raw next to enhanced
+L03-T01 | enlarge a small fingerprint with my own 2x2 scaling matrix and keep it centered
+L03-T02 | satellite photo is rotated 45 degrees, rotate it back with a sin cos matrix and compute the new canvas size so nothing is cut
+L03-T03 | barcode looks slanted to the right, fix it with a shear matrix
+L03-T04 | translate a map 150 px left and 80 px up using a 3x3 translation matrix
+L03-T05 | rigid transformation combining rotation and translation in one 3x3 matrix to align a rotated microchip
+L03-T06 | similarity transform: scale rotate and translate a blueprint with one matrix
+L03-T07 | find the 6 affine parameters from 3 point correspondences by solving linear equations and undo the distortion
+L03-T08 | birds eye view of chalk art on a sidewalk from 4 corners with perspective transform
+L03-T09 | stitch two football field photos into a panorama using a homography from 4 matching points
+L03-T10 | insert a painting into an angled frame on a museum wall using scale, rigid and then perspective warp
+L04-T01 | classify wood metal and fabric using texture features, describe two techniques with pros and cons
+L05-T01 | document with uneven lighting: try three global thresholds and adaptive threshold and compare
+L05-T02 | how do blockSize and C change adaptive thresholding, test mean and gaussian with several values
+L05-T03 | otsu threshold on coins with histogram, then change contrast and compare the chosen threshold
+L05-T04 | segment one colored object with an HSV range, make a too strict mask and a better mask
+L05-T05 | canny on a mechanical part with three threshold pairs, keep low fixed and raise high
+L05-T06 | region growing on a brain MRI from a seed with three thresholds and two seed points
+L05-T07 | separate touching coins with marker based watershed showing every stage
+L05-T08 | try four different distance transform thresholds for watershed and make a table of markers and regions
+L05-T09 | kmeans color segmentation with k equal to 2 4 and 6
+L05-T10 | pick an image and compare three segmentation methods, explain which works best and why
+L06-T01 | detect computer screens in a lab with hough lines and tell which are on, off or missing
+L06-T02 | recognize lab assets like monitors and keyboards with SIFT for an inventory
+L06-T03 | detect anomalies in machine sensor readings with wavelet transform
+L06-T04 | find a reference object in video frames using SIFT and draw a box around it
+L06-T05 | make a panorama from several overlapping pictures using SIFT matching
+L06-T06 | detect road lane lines with the hough transform
+L06-T07 | count coins with hough circles
+L06-T08 | alarm when an object enters a restricted zone in a live video
+L07-Q1a | apply translation rotation scaling and shearing to an image and compare
+L07-Q1b | rotate and move a 3D cube along x y z axes and plot it
+L07-Q1c | write a 2D point in homogeneous coordinates and say why the extra 1 is useful
+L07-Q1d | does an affine transformation keep straight lines straight? show on an image
+L07-Q1e | flatten a photo of a slanted book with a homography
+L07-Q2 | unwarp a tilted document photo back into a rectangle with an inverse perspective transform
+L07-Q3 | calibrate my camera with a chessboard and undistort the webcam live
+L07-Q4 | build a 3d model with colmap from my photos
+L08-T01 | implement R-CNN object detection on my own dataset (not BCCD)
+L09-T01 | run yolo on my webcam to detect things in the lab
+L09-T02 | compare yolov3, ssd and retinanet pretrained detectors on the same images with boxes and scores
+L09-T03 | measure fps, inference time and model size of yolo ssd and retinanet
+L09-T04 | which detector is best for real time, small objects and cpu only: yolo, ssd or retinanet?
+L09-T05 | real time human pose estimation from webcam with skeleton and elbow angle
+L05-T07 | lab 5 task 7
+L03-T09 | solve Lab 03 Task 9
+L07-Q3 | lab 7 q3
+# ---- must NOT match a lab task (concept questions and unrelated tasks)
+none | What is the difference between SIFT and SURF?
+none | Why do we blur before Canny edge detection?
+none | What does the C parameter do in adaptive thresholding?
+none | Explain the focal loss used in RetinaNet
+none | What is the intrinsic camera matrix K?
+none | How does non-maximum suppression work in object detection?
+none | What is the difference between R-CNN, Fast R-CNN and Faster R-CNN?
+none | Detect faces in a photo with a Haar cascade
+none | Sharpen a blurry image with an unsharp mask
+none | Convert an image to the HSV color space
+none | What is bundle adjustment?
+none | Write code to read a video and save every 10th frame

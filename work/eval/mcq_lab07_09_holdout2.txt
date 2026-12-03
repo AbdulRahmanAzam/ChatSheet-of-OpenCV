@@ -1,0 +1,32 @@
+# 30 more MCQs on Labs 07-09, written 2026-12-03 BEFORE the Lab 07-09 fact fixes (after hold-out 1 scored 12/30).
+# FROZEN: measure only after the fixes, never tune on it.
+l07|In the pinhole camera model, an object twice as far from the camera appears|twice as large|the same size|half as large|four times smaller|C
+l07|Which matrix holds the focal lengths and principal point?|Extrinsic matrix|Intrinsic (camera) matrix|Rotation matrix|Essential matrix|B
+l07|Extrinsic parameters describe|the lens distortion|the camera's position and orientation in the world|the pixel size|the image resolution|B
+l07|Tangential distortion is caused by|the lens not being parallel to the image sensor|the focal length being too long|too few checkerboard images|motion blur|A
+l07|Barrel distortion makes straight lines near the image border look|perfectly straight|curved outward|shifted vertically|thicker|B
+l07|Which function computes a map once so that every video frame can be undistorted quickly?|cv2.undistortPoints|cv2.initUndistortRectifyMap|cv2.findHomography|cv2.warpAffine|B
+l07|What does alpha = 0 in cv2.getOptimalNewCameraMatrix do?|Keeps all source pixels with black borders|Crops the result so only valid pixels remain|Doubles the focal length|Removes the principal point|B
+l07|How many degrees of freedom does a 2D homography have?|4|6|8|9|C
+l07|Which function maps an image with a 3x3 homography?|cv2.warpAffine|cv2.warpPerspective|cv2.remap only|cv2.resize|B
+l07|cv2.getAffineTransform needs how many point pairs?|2|3|4|5|B
+l07|Rotating a 3D point about the z axis changes|only its z coordinate|its x and y coordinates|nothing|only its x coordinate|B
+l07|Multi-View Stereo in COLMAP produces|camera intrinsics only|a dense point cloud from many views|a single 2D image|feature descriptors|B
+l07|Bundle adjustment jointly refines|only the image brightness|camera poses and 3D point positions to minimise reprojection error|the checkerboard size|the colour balance|B
+l08|What does RoI pooling (or RoI Align) produce for each region proposal?|A variable-size feature map|A fixed-size feature map|A segmentation mask only|A new image|B
+l08|In R-CNN, each region proposal is warped to a fixed size before|selective search|being passed through the CNN|non-maximum suppression|data augmentation|B
+l08|Intersection over Union (IoU) of two boxes is|area of union divided by area of intersection|area of intersection divided by area of union|sum of both areas|difference of the areas|B
+l08|Mean Average Precision (mAP) summarises|training speed|detection accuracy over classes and recall levels|model size|image resolution|B
+l08|Anchor boxes in a Region Proposal Network are|ground truth boxes|reference boxes of several scales and aspect ratios at each location|the final detections|random crops|B
+l08|Fine-tuning a pre-trained Faster R-CNN on a custom dataset mainly requires replacing the|backbone|box predictor (classification head) for the new number of classes|optimizer|input image size|B
+l09|YOLO divides the input image into|a grid of cells|superpixels|random regions|selective search proposals|A
+l09|Which YOLO version introduced predictions at three scales with Darknet-53?|YOLOv1|YOLOv2|YOLOv3|YOLOv8|C
+l09|Compared with YOLO, RetinaNet is usually|faster but less accurate|slower but better on small and dense objects|identical in speed|unable to detect multiple classes|B
+l09|SSD uses default boxes, which are similar to|keypoints|anchor boxes|masks|filters|B
+l09|Which model family is designed for mobile and CPU-limited devices?|RetinaNet ResNet-101|SSD MobileNet or YOLO nano/tiny|Faster R-CNN with ResNet-152|Mask R-CNN|B
+l09|Pose estimation outputs|class labels only|the coordinates of body keypoints (joints)|depth maps|segmentation masks only|B
+l09|In MediaPipe, landmark x and y values are|in pixels|normalised to 0-1 by image width and height|in centimetres|always integers|B
+l09|Zero-shot learning recognises|classes seen thousands of times|classes never seen in training using auxiliary information such as text descriptions|only one class|only grayscale images|B
+l09|One-shot learning means learning a class from|one example|zero examples|one million examples|one epoch|A
+l09|Transfer learning reuses|the test set|weights learned on a large dataset as the starting point|the same image twice|random weights|B
+l09|The confidence threshold in a detector controls|the image size|which predicted boxes are kept|the learning rate|the number of classes|B

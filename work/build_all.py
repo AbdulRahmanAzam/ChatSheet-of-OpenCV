@@ -11,6 +11,7 @@ STEPS = [
     HERE / 'test_supplement.py',            # supplemental snippets
     KB / 'solutions' / 'run_synthetic.py',  # 41 worked tasks, 56 checks
     HERE / 'build_apis.py',
+    HERE / 'build_manuals.py',              # typed manuals -> sections + facts (all Python blocks must parse)
     HERE / 'build_content.py',
     HERE / 'test_topics.py',                # every topic: setup + code
     HERE / 'build_index.py',
@@ -18,7 +19,8 @@ STEPS = [
     HERE / 'eval_mcq.py',                   # exam-style multiple choice
     HERE / 'plan_selftest.py',              # planner: generated code gives the right answer on synthetic truth
     HERE / 'plan_eval.py',                  # planner: right method for lab tasks + two frozen hold-outs
-    HERE / 'build_plans.py',                # planner: plan + script for every lab task
+    HERE / 'build_plans.py',
+    HERE / 'build_lab_solutions.py',        # complete tested solution per lab task (lab_solutions/*.py)                # planner: plan + script for every lab task
     HERE / 'build_coverage.py',
 ]
 

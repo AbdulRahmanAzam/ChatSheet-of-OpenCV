@@ -1,7 +1,8 @@
 # ChatSheet of OpenCV (cvassist)
 
 Offline OpenCV / computer-vision study assistant. Answers theory questions, plans and writes code for
-lab-style tasks, and answers MCQs from a knowledge base built from lab manuals (Labs 01-06), with page refs.
+lab-style tasks, and answers MCQs from a knowledge base built from the lab manuals (Labs 01 and 03-09), with page
+or section refs. `cvassist manual` prints any manual section word for word, with its code.
 
 ## Install
 
@@ -51,6 +52,9 @@ cvassist ask "Why do we blur before Canny?"
 cvassist mcq "Question? A) .. B) .. C) .. D) .."
 cvassist plan "Count coins using Hough circles" --out plan.md --script solution.py
 cvassist search "ratio test"
+cvassist lab                      # every lab task (Labs 01-09); cvassist lab L09-T02 --save = tested solution
+cvassist recipe                   # focused tested scripts: yolov3, ssd, retinanet, pose, calibrate, ...
+cvassist ask "run yolov3 on an image"   # picks the lab task or focused script by itself
 ```
 
 

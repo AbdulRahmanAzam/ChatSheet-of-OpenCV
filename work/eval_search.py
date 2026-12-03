@@ -105,7 +105,7 @@ HELDOUT = [('load a jpg file','io'),('picture too big reduce dimensions','resize
 def run(cases):
     rows = []
     for query, expected in cases:
-        got = [r['id'].split(':', 1)[1] for r in search(query, limit=60) if r['kind'] == 'topic'][:3]
+        got = [r['id'].split(':', 1)[1] for r in search(query, limit=3, kinds=['topic'])]
         rows.append(dict(query=query, expected=expected, top3=got, rank=got.index(expected) + 1 if expected in got else None))
     return dict(cases=len(rows), top1=sum(r['rank'] == 1 for r in rows), top3=sum(r['rank'] is not None for r in rows), results=rows)
 

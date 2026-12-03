@@ -29,15 +29,28 @@ def stem(token):
 
 def tokens(text):
     text = text.lower().replace('×', 'x').replace('→', ' to ')   # 2×3 -> 2x3, arrows -> "to"
+    # Model names are one token each, so "R-CNN" does not match "Fast R-CNN" / "Faster R-CNN" word by word.
+    text = re.sub(r'\b(faster|fast|mask)[\s-]+r[\s-]?cnn\b', r'\1rcnn', text)
+    text = re.sub(r'\br[\s-]cnn\b', 'rcnn', text)
     words = [stem(w) for w in re.findall(r'[a-z0-9_]+', text) if w not in STOP]
     # Adjacent word pairs make order count: "atan2 dy dx" differs from "atan2 dx dy".
     return words + [a + '__' + b for a, b in zip(words, words[1:])]
+
+
+def weak_manual_fact(statement):
+    """Typed-manual facts that mislead option matching: lab objectives, code comments, and one-item list
+    bullets ("Clustering Algorithm (K-Means)") that back one option of an "all of the above" question."""
+    body = statement.split(': ', 1)[-1]
+    return (statement.startswith('Objectives:') or ' (code comment): ' in statement
+            or len(re.findall(r'[A-Za-z]+', body)) < 5)
 
 
 def load_passages():
     rows = lambda name: [json.loads(l) for l in (KB / 'records' / name).read_text(encoding='utf-8').splitlines() if l.strip()]
     passages = []
     for f in rows('facts.jsonl'):
+        if f['id'].startswith('mdfact:') and weak_manual_fact(f['statement']):
+            continue
         passages.append((f['id'] + ' ' + f['source_refs'][0], f['statement']))
     for t in rows('topics.jsonl'):
         text = ' '.join([t['title'], ' '.join(t['aliases']), t['answer'], t['when_to_use'], t['pitfalls'], t['code']])

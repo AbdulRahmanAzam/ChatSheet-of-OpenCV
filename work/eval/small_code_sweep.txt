@@ -1,0 +1,43 @@
+# Small code requests across all manual topics (Labs 01-09), written after the recipe library, for a run check:
+# the code in each `ask` answer must run without errors on the given test input(s).
+# Format: inputs (comma separated, or none) | request
+messi5.jpg | read an image and show it in grayscale with matplotlib
+messi5.jpg | resize an image to half its size and save it
+messi5.jpg | rotate an image by 30 degrees around its center
+messi5.jpg | crop the center region of an image
+messi5.jpg | draw a rectangle and a circle on an image and put text
+messi5.jpg | apply gaussian blur and median blur to an image
+messi5.jpg | detect edges with canny
+messi5.jpg | sobel gradient magnitude of an image
+sudoku.png | adaptive thresholding of a scanned document
+water_coins.jpg | otsu threshold an image
+pic3.png | find contours and draw them
+water_coins.jpg | count coins with watershed segmentation
+messi5.jpg | histogram equalization of a grayscale image
+messi5.jpg | apply clahe to improve contrast
+messi5.jpg | plot the color histogram of an image
+orange.jpg | segment an image with k means clustering
+smarties.png | keep only the blue objects using hsv
+water_coins.jpg | morphological opening and closing on a binary image
+messi5.jpg | shear an image horizontally with a transformation matrix
+messi5.jpg | scale an image using a manual 2x2 matrix
+messi5.jpg | translate an image by 50 pixels right and 30 down
+box.png,box_in_scene.png | match ORB features between two images
+box.png,box_in_scene.png | find an object in a scene with SIFT and homography
+graf1.png,graf3.png | estimate a homography with RANSAC and warp one image onto another
+board.jpg | harris corner detection
+baboon.jpg | compute lbp texture histogram
+baboon.jpg | compute glcm contrast and homogeneity
+messi5.jpg | hog feature descriptor of an image
+sudoku.png | detect lines with hough transform
+water_coins.jpg | detect circles with hough circles
+vtest.avi | background subtraction with mog2 on a video
+vtest.avi | read a video and save every 10th frame
+none | haar wavelet transform of a 1d signal
+left12.jpg | find chessboard corners for calibration
+_calib | calibrate the camera from checkerboard images
+left12.jpg | undistort an image with the camera matrix
+none | rotate a set of 3d points about the z axis
+none | convert points to homogeneous coordinates
+graf1.png,graf3.png | triangulate 3d points from two views
+starry_night.jpg | apply a perspective warp with four points
