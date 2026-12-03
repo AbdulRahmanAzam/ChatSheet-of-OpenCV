@@ -4,6 +4,8 @@
     python work/codegen.py question.txt --out=answer.py
 
 1. Plan: planner.py picks the method; its tested step code and the KB's API facts become reference context.
+   code_context.py adds the best-matching tested recipe code, and after the task a checklist of the matching
+   OpenCV usage rules (records/code_notes.jsonl).
 2. Write: a small local code model (Qwen2.5-Coder, 4-bit GGUF via llama.cpp) writes code for this exact question.
 3. Check: the code must parse, import only cv2/numpy/matplotlib/math, use only cv2/numpy names that exist in the
    installed libraries, define the requested function, and run without error on a generic synthetic input.
@@ -16,6 +18,7 @@ import ast, json, re, subprocess, sys, tempfile, textwrap, time
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import planner  # noqa: E402
+import code_context  # noqa: E402
 
 from cvpaths import MODELS as _MODELS  # noqa: E402
 MODELS = _MODELS / 'qwen2.5-coder'
@@ -61,7 +64,7 @@ def context(question, max_steps=8):
     try:
         p = planner.build(question)
     except Exception:
-        return '', None
+        return extra_context(question), None
     code = []
     for sid in p['steps'][:max_steps]:
         s = planner.STEPS[sid]
@@ -69,7 +72,9 @@ def context(question, max_steps=8):
         body = '\n'.join(l for l in s['code'].splitlines() if not l.lstrip().startswith(('stages[', 'report[', 'state[')))
         for name, (value, _) in p['params'].items():           # inline settings: no undefined constants to copy
             body = re.sub(r'\b' + name + r'\b', planner.fmt_value(value), body)
-        if body.strip():
+        # A step that still reads the planner's report/state (e.g. "draw the outline if report['found']") is
+        # display code built on variables the model never sees: it copies them and crashes. Leave it out.
+        if body.strip() and not re.search(r'\b(?:report|stages|state)\[', body):
             code.append(f"# {s['title']}\n{body}")
     params = ''
     funcs = set(re.findall(r'cv\.([A-Za-z]\w+)\(', '\n'.join(code)))
@@ -82,11 +87,27 @@ def context(question, max_steps=8):
            + '\n\n'.join(code) + '\n```\n')
     if api:
         ctx += 'OpenCV API notes:\n' + '\n'.join('- ' + a for a in api[:8]) + '\n'
-    return ctx, p
+    return ctx + extra_context(question), p
 
 
-def prompt(question, ctx):
-    return (ctx + '\n' if ctx else '') + f'Task:\n{question.strip()}\n'
+def extra_context(question):
+    """Retrieved tested recipe code; empty when retrieval fails (never blocks generation)."""
+    try:
+        return code_context.example(question)[0]
+    except Exception:
+        return ''
+
+
+def checklist(question, ctx):
+    """Usage rules matching the question and the reference code, shown after the task."""
+    try:
+        return code_context.rules(question, ctx)
+    except Exception:
+        return ''
+
+
+def prompt(question, ctx, rules=''):
+    return (ctx + '\n' if ctx else '') + f'Task:\n{question.strip()}\n' + ('\n' + rules if rules else '')
 
 
 def extract_code(text):
@@ -100,6 +121,26 @@ def wanted_function(question):
     if not m:
         return None, []
     return m.group(1), [a.strip() for a in m.group(2).split(',') if a.strip()]
+
+
+IMAGE_ARG = re.compile(r'img|image|gray|grey|frame|before|after|ref|scene', re.I)
+
+
+def uint8_subtraction(tree, args):
+    """True if the code takes abs() of a difference of two images (cv2 results or image arguments).
+    uint8 subtraction wraps around before abs() sees it, so the result is wrong; float data is not flagged."""
+    images = {a for a in args if IMAGE_ARG.search(a)}
+    for n in ast.walk(tree):                                   # names assigned straight from a cv.* call
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) \
+                and isinstance(n.value.func.value, ast.Name) and n.value.func.value.id in ('cv', 'cv2'):
+            images |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and getattr(n.func, 'attr', getattr(n.func, 'id', '')) in ('abs', 'absolute') \
+                and n.args and isinstance(n.args[0], ast.BinOp) and isinstance(n.args[0].op, ast.Sub):
+            a, b = n.args[0].left, n.args[0].right
+            if isinstance(a, ast.Name) and isinstance(b, ast.Name) and a.id in images and b.id in images:
+                return True
+    return False
 
 
 def static_check(code, fname, args):
@@ -130,6 +171,9 @@ def static_check(code, fname, args):
             problems.append(f'the function {fname}({", ".join(args)}) is not defined')
         elif len(defs[fname].args.args) != len(args):
             problems.append(f'{fname} must take exactly {len(args)} argument(s): {", ".join(args)}')
+    if uint8_subtraction(tree, args):
+        problems.append('np.abs(a - b) on uint8 images is wrong: the subtraction wraps around (10 - 20 = 246) '
+                        'before abs. Use cv.absdiff(a, b), or a.astype(np.int16) - b.astype(np.int16).')
     return problems
 
 
@@ -189,7 +233,8 @@ def generate(question, model=DEFAULT_MODEL, use_context=True, repair=3, max_toke
     t0 = time.time()
     fname, args = wanted_function(question)
     ctx, plan = context(question) if use_context else ('', None)
-    messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt(question, ctx)}]
+    rules = checklist(question, ctx) if use_context else ''
+    messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt(question, ctx, rules)}]
     log, code = [], ''
     for attempt in range(1 + repair):
         out = llm(model).create_chat_completion(messages=messages, temperature=0.0 if attempt == 0 else 0.3,

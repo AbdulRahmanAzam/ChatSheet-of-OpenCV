@@ -1,0 +1,162 @@
+[
+ {
+  "id": "coin_largest",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 28.0,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Remove speckle noise with a median blur\n    smooth = cv.medianBlur(gray, 5)\n\n    # Apply Gaussian blur to reduce noise\n    blurred = cv.GaussianBlur(smooth, (9, 9), 2)\n\n    # Find circles with the Hough gradient method\n    found = cv.HoughCircles(blurred, cv.HOUGH_GRADIENT, dp=1, minDist=2 * 10, param1=100, param2=30, minRadius=10, maxRadius=80)\n    circles = np.empty((0, 3), int) if found is None else np.round(found[0]).astype(int)\n\n    # Draw circles and the count\n    vis = img.copy()\n    for x, y, r in circles:\n        cv.circle(vis, (int(x), int(y)), int(r), (0, 255, 0), 2)\n        cv.circle(vis, (int(x), int(y)), 2, (0, 0, 255), 3)\n    cv.putText(vis, f'Count: {len(circles)}', (10, 30), cv.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)\n\n    # Calculate the area of the largest circle\n    if circles is not None:\n        largest_circle = circles[np.argmax(circles[:, 2])]\n        area = np.pi * largest_circle[2] ** 2\n        return {\"count\": len(circles), \"largest_radius\": largest_circle[2]}\n    else:\n        return {\"count\": 0, \"largest_radius\": 0}"
+ },
+ {
+  "id": "largest_area",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 38.1,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Smooth noise with a Gaussian blur\n    smooth = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Otsu automatic threshold\n    otsu_value, mask = cv.threshold(smooth, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU)\n\n    # Clean the mask with opening and closing\n    kernel = np.ones((5, 5), np.uint8)\n    mask = cv.morphologyEx(mask, cv.MORPH_OPEN, kernel)    # remove small specks\n    mask = cv.morphologyEx(mask, cv.MORPH_CLOSE, kernel)   # fill small holes\n\n    # Find object outlines\n    contours, _ = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n    contours = [c for c in contours if cv.contourArea(c) >= 100]\n\n    # Draw a box and number around each object\n    vis = img.copy()\n    for i, c in enumerate(contours, 1):\n        x, y, w, h = cv.boundingRect(c)\n        cv.rectangle(vis, (x, y), (x + w, y + h), (0, 255, 0), 2)\n        cv.putText(vis, str(i), (x, y - 5), cv.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)\n\n    # Calculate the area of the largest object\n    largest_area = max(cv.contourArea(c) for c in contours)\n\n    # Return the count and largest area as a dictionary\n    return {\"count\": len(contours), \"largest_area\": largest_area}"
+ },
+ {
+  "id": "quadrant_means",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 19.2,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Split the grayscale version of the image into four equal quadrants\n    top_left = gray[:gray.shape[0]//2, :gray.shape[1]//2]\n    top_right = gray[:gray.shape[0]//2, gray.shape[1]//2:]\n    bottom_left = gray[gray.shape[0]//2:, :gray.shape[1]//2]\n    bottom_right = gray[gray.shape[0]//2:, gray.shape[1]//2:]\n\n    # Calculate the mean brightness of each quadrant\n    mean_top_left = np.mean(top_left)\n    mean_top_right = np.mean(top_right)\n    mean_bottom_left = np.mean(bottom_left)\n    mean_bottom_right = np.mean(bottom_right)\n\n    # Return the list of mean brightness in the order top-left, top-right, bottom-left, bottom-right\n    return [mean_top_left, mean_top_right, mean_bottom_left, mean_bottom_right]"
+ },
+ {
+  "id": "yellow_box",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 24.2,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to HSV color space\n    hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)\n\n    # Keep pixels inside the color range\n    mask = cv.inRange(hsv, np.array([20, 100, 100]), np.array([35, 255, 255]))\n\n    # Clean the mask with opening and closing\n    kernel = np.ones((5, 5), np.uint8)\n    mask = cv.morphologyEx(mask, cv.MORPH_OPEN, kernel)    # remove small specks\n    mask = cv.morphologyEx(mask, cv.MORPH_CLOSE, kernel)   # fill small holes\n\n    # Find object outlines\n    contours, _ = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n    contours = [c for c in contours if cv.contourArea(c) >= 100]\n\n    # Find the largest object\n    if contours:\n        c = max(contours, key=cv.contourArea)\n        x, y, w, h = cv.boundingRect(c)\n        return (x, y, w, h)\n    else:\n        return None"
+ },
+ {
+  "id": "blue_fraction",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 20.1,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to HSV color space\n    hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)\n\n    # Keep pixels inside the color range\n    mask = cv.inRange(hsv, np.array([100, 80, 50]), np.array([130, 255, 255]))\n\n    # Clean the mask with opening and closing\n    kernel = np.ones((5, 5), np.uint8)\n    mask = cv.morphologyEx(mask, cv.MORPH_OPEN, kernel)    # remove small specks\n    mask = cv.morphologyEx(mask, cv.MORPH_CLOSE, kernel)   # fill small holes\n\n    # Find object outlines\n    contours, _ = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n    contours = [c for c in contours if cv.contourArea(c) >= 100]\n\n    # Calculate the percentage of blue pixels\n    blue_area = cv.contourArea(contours[0]) if contours else 0\n    total_area = mask.size\n    percentage_blue = 100.0 * blue_area / total_area\n\n    return percentage_blue"
+ },
+ {
+  "id": "change_box",
+  "verdict": "PASS",
+  "checked": false,
+  "attempts": 4,
+  "seconds": 49.1,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(before, after):\n    # Convert images to grayscale\n    gray_before = cv.cvtColor(before, cv.COLOR_BGR2GRAY)\n    gray_after = cv.cvtColor(after, cv.COLOR_BGR2GRAY)\n\n    # Compute the absolute difference between the two frames\n    diff = cv.absdiff(gray_before, gray_after)\n\n    # Apply a threshold to create a binary image\n    _, threshold = cv.threshold(diff, 30, 255, cv.THRESH_BINARY)\n\n    # Find contours in the binary image\n    contours, _ = cv.findContours(threshold, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n\n    # Check if there are any contours\n    if contours:\n        # Find the largest contour\n        largest_contour = max(contours, key=cv.contourArea)\n\n        # Get the bounding box of the largest contour\n        x, y, w, h = cv.boundingRect(largest_contour)\n\n        return (x, y, w, h)\n    else:\n        return None  # or handle the case where no contours are found"
+ },
+ {
+  "id": "longest_line",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 16.7,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Smooth noise with a Gaussian blur\n    smooth = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Detect edges with Canny\n    edges = cv.Canny(smooth, 100, 200)\n\n    # Find line segments with probabilistic Hough\n    found = cv.HoughLinesP(edges, 1, np.pi / 180, 50, minLineLength=30, maxLineGap=10)\n    lines = np.empty((0, 4), int) if found is None else found.reshape(-1, 4)\n\n    # Calculate the length of the longest detected line segment\n    if lines is not None:\n        lengths = np.hypot(lines[:, 2] - lines[:, 0], lines[:, 3] - lines[:, 1])\n        longest_length = np.max(lengths)\n    else:\n        longest_length = 0\n\n    return longest_length"
+ },
+ {
+  "id": "hv_lines",
+  "verdict": "WRONG ANSWER: {'horizontal': True, 'vertical': False}",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 15.1,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Smooth noise with a Gaussian blur\n    smooth = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Detect edges with Canny\n    edges = cv.Canny(smooth, 50, 150)\n\n    # Find line segments with probabilistic Hough\n    found = cv.HoughLinesP(edges, 1, np.pi / 180, 50,\n                       minLineLength=30, maxLineGap=10)\n    lines = np.empty((0, 4), int) if found is None else found.reshape(-1, 4)\n\n    # Check if there are at least one horizontal and one vertical line\n    horizontal = any(abs(np.degrees(np.arctan2(y2 - y1, x2 - x1))) < 90 for x1, y1, x2, y2 in lines)\n    vertical = any(abs(np.degrees(np.arctan2(y2 - y1, x2 - x1))) > 90 for x1, y1, x2, y2 in lines)\n\n    return {\"horizontal\": horizontal, \"vertical\": vertical}"
+ },
+ {
+  "id": "rotate_cw",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 4.3,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Rotate the image 90 degrees clockwise without cropping\n    return cv.rotate(img, cv.ROTATE_90_CLOCKWISE)"
+ },
+ {
+  "id": "crop_largest",
+  "verdict": "        ...,",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 9.4,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert the image to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)\n    \n    # Apply thresholding to create a binary image\n    _, binary = cv.threshold(gray, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU)\n    \n    # Find contours in the binary image\n    contours, hierarchy = cv.findContours(binary, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n    \n    # Find the contour with the largest area\n    c = max(contours, key=cv.contourArea)\n    \n    # Get the bounding box of the largest contour\n    x, y, w, h = cv.boundingRect(c)\n    \n    # Crop the image to the bounding box\n    crop = img[y:y+h, x:x+w]\n    \n    return crop"
+ },
+ {
+  "id": "otsu_white",
+  "verdict": "WRONG ANSWER: {'threshold': 121.0, 'white_pixels': 8177}",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 14.2,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Smooth noise with a Gaussian blur\n    smooth = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Otsu automatic threshold\n    _, mask = cv.threshold(smooth, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU)\n\n    # Calculate the number of white pixels in the mask\n    white_pixels = int(np.count_nonzero(mask))\n\n    # Return the threshold and the number of white pixels\n    return {\"threshold\": _, \"white_pixels\": white_pixels}"
+ },
+ {
+  "id": "watershed_count",
+  "verdict": "WRONG ANSWER: np.int64(18264)",
+  "checked": true,
+  "attempts": 3,
+  "seconds": 56.8,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Smooth noise with a Gaussian blur\n    smooth = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Otsu automatic threshold\n    otsu_value, mask = cv.threshold(smooth, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU)\n\n    # Separate touching objects with marker-based watershed\n    kernel = np.ones((3, 3), np.uint8)\n    opening = cv.morphologyEx(mask, cv.MORPH_OPEN, kernel, iterations=2)\n    sure_bg = cv.dilate(opening, kernel, iterations=3)\n    dist = cv.distanceTransform(opening, cv.DIST_L2, 5)\n    _, sure_fg = cv.threshold(dist, 0.5 * dist.max(), 255, cv.THRESH_BINARY)\n    sure_fg = np.uint8(sure_fg)\n    unknown = cv.subtract(sure_bg, sure_fg)\n    _, markers = cv.connectedComponents(sure_fg)\n    markers = markers + 1          # background becomes 1, not 0\n    markers[unknown == 255] = 0    # 0 = let watershed decide\n    markers = cv.watershed(img, markers.astype(np.int32))\n\n    # Count the number of objects\n    labels = markers\n    objects = labels > 1\n    return np.sum(objects)"
+ },
+ {
+  "id": "corner_count",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 24.7,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Smooth noise with a Gaussian blur\n    smooth = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Otsu automatic threshold\n    otsu_value, mask = cv.threshold(smooth, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU)\n\n    # Clean the mask with opening and closing\n    kernel = np.ones((5, 5), np.uint8)\n    mask = cv.morphologyEx(mask, cv.MORPH_OPEN, kernel)    # remove small specks\n    mask = cv.morphologyEx(mask, cv.MORPH_CLOSE, kernel)   # fill small holes\n\n    # Find object outlines\n    contours, _ = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n    contours = [c for c in contours if cv.contourArea(c) >= 100]\n\n    # Draw a box and number around each object\n    vis = img.copy()\n    for i, c in enumerate(contours, 1):\n        x, y, w, h = cv.boundingRect(c)\n        cv.rectangle(vis, (x, y), (x + w, y + h), (0, 255, 0), 2)\n        cv.putText(vis, str(i), (x, y - 5), cv.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)\n\n    # Find corners of the white rectangle\n    corners = cv.goodFeaturesToTrack(gray, maxCorners=100, qualityLevel=0.01, minDistance=10)\n\n    if corners is None:\n        return 0\n\n    # Count the number of corners\n    return len(corners)"
+ },
+ {
+  "id": "hist_peak",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 7.9,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Calculate the grayscale histogram\n    hist = cv.calcHist([gray], [0], None, [256], [0, 256])\n\n    # Find the most frequent gray level\n    most_frequent_level = int(np.argmax(hist))\n\n    return most_frequent_level"
+ },
+ {
+  "id": "spikes",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 5.8,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(signal):\n    z = (signal - signal.mean()) / signal.std()\n    outlier_indices = np.where(np.abs(z) > 3)[0].tolist()\n    return sorted(outlier_indices)"
+ },
+ {
+  "id": "warp_mean",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 14.2,
+  "code": "import cv2 as cv\nimport numpy as np\nimport math\n\ndef solve(img, corners):\n    # Define the source and destination points for perspective transformation\n    src = np.float32([[corners[0][0], corners[0][1]], [corners[1][0], corners[1][1]], [corners[2][0], corners[2][1]], [corners[3][0], corners[3][1]]])\n    dst = np.float32([[0, 0], [200 - 1, 0], [200 - 1, 300 - 1], [0, 300 - 1]])\n\n    # Compute the perspective transformation matrix\n    P = cv.getPerspectiveTransform(src, dst)\n\n    # Warp the image using the perspective transformation matrix\n    warped = cv.warpPerspective(img, P, (200, 300))\n\n    return warped"
+ },
+ {
+  "id": "kmeans_centers",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 13.4,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert the image to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)\n    \n    # Reshape the grayscale image to a 2D array of float32\n    pixels = gray.reshape(-1, 1).astype(np.float32)\n    \n    # Define the criteria for the k-means algorithm\n    criteria = (cv.TERM_CRITERIA_EPS + cv.TERM_CRITERIA_MAX_ITER, 20, 1.0)\n    \n    # Perform k-means clustering with 4 clusters\n    _, labels, centers = cv.kmeans(pixels, 4, None, criteria, 5, cv.KMEANS_PP_CENTERS)\n    \n    # Convert the cluster centers back to a 3D array of uint8\n    segmented = np.uint8(centers)[labels.flatten()].reshape(gray.shape)\n    \n    # Return the sorted list of cluster centers\n    return sorted(centers.tolist(), key=lambda t: -t[0])"
+ },
+ {
+  "id": "sift_found",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 26.0,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(ref, scene):\n    # Convert images to grayscale\n    gray_ref = cv.cvtColor(ref, cv.COLOR_BGR2GRAY)\n    gray_scene = cv.cvtColor(scene, cv.COLOR_BGR2GRAY)\n\n    # Detect SIFT keypoints and descriptors in both images\n    sift = cv.SIFT_create()\n    kp_ref, des_ref = sift.detectAndCompute(gray_ref, None)\n    kp_scene, des_scene = sift.detectAndCompute(gray_scene, None)\n\n    # Match descriptors with Lowe's ratio test\n    good = []\n    if des_ref is not None and des_scene is not None and len(des_scene) >= 2:\n        for pair in cv.BFMatcher(cv.NORM_L2).knnMatch(des_ref, des_scene, k=2):\n            if len(pair) == 2 and pair[0].distance < 0.75 * pair[1].distance:\n                good.append(pair[0])\n\n    # Estimate the homography with RANSAC\n    H, inliers = None, 0\n    if len(good) >= 4:\n        src = np.float32([kp_ref[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)\n        dst = np.float32([kp_scene[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)\n        H, inliers = cv.findHomography(src, dst, cv.RANSAC, 5.0)\n        inliers = 0 if inliers is None else int(inliers.sum())\n\n    # Check if the reference object appears in the scene\n    if inliers >= 10:\n        return {\"found\": True, \"good_matches\": len(good)}\n    else:\n        return {\"found\": False, \"good_matches\": 0}"
+ },
+ {
+  "id": "flip_compare",
+  "verdict": "PASS",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 13.4,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Flip the image horizontally\n    flipped_img = cv.flip(img, 1)\n    \n    # Convert to grayscale\n    gray = cv.cvtColor(flipped_img, cv.COLOR_BGR2GRAY)\n    \n    # Find object outlines\n    contours, _ = cv.findContours(gray, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)\n    contours = [c for c in contours if cv.contourArea(c) >= 100]\n    \n    # Count the number of pixels whose grayscale value changed\n    changed_pixels = np.count_nonzero(gray)\n    \n    return changed_pixels"
+ },
+ {
+  "id": "blur_diff",
+  "verdict": "WRONG ANSWER: np.uint8(240)",
+  "checked": true,
+  "attempts": 1,
+  "seconds": 9.0,
+  "code": "import cv2 as cv\nimport numpy as np\n\ndef solve(img):\n    # Convert to grayscale\n    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY) if img.ndim == 3 else img.copy()\n\n    # Blur the image with a large kernel\n    blurred = cv.GaussianBlur(gray, (5, 5), 0)\n\n    # Calculate the maximum absolute difference between the blurred and the original grayscale image\n    max_diff = np.max(np.abs(blurred - gray))\n\n    return max_diff"
+ }
+]

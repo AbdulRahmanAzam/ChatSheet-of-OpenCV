@@ -36,13 +36,23 @@ into a per-user cache folder (`%LOCALAPPDATA%\cvassist` on Windows, `~/.cache/cv
 macOS). Set `CVASSIST_HOME` to use another folder.
 
 
-### From source
+### From GitHub
+
+Install the latest code straight from GitHub (no PyPI needed):
+
+```bash
+pip install "git+https://github.com/AbdulRahmanAzam/ChatSheet-of-OpenCV.git"
+```
+
+Or clone it to read and change the code:
 
 ```bash
 git clone https://github.com/AbdulRahmanAzam/ChatSheet-of-OpenCV.git
 cd ChatSheet-of-OpenCV
 pip install -e .
 ```
+
+The ZIP from GitHub's "Code > Download ZIP" button works the same way: unzip it, then `pip install .` in that folder.
 
 ## Use
 

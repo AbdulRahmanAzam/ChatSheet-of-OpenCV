@@ -21,6 +21,7 @@ STEPS = [
     HERE / 'plan_eval.py',                  # planner: right method for lab tasks + two frozen hold-outs
     HERE / 'build_plans.py',
     HERE / 'build_lab_solutions.py',        # complete tested solution per lab task (lab_solutions/*.py)                # planner: plan + script for every lab task
+    HERE / 'build_code_notes.py',           # OpenCV usage rules the code generator retrieves (records/code_notes.jsonl)
     HERE / 'build_coverage.py',
 ]
 

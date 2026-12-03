@@ -118,7 +118,7 @@ Correct Answer: B
 | lab tasks recognised from a student's rewording | 67/70 on a hold-out written before the matcher (0 wrong task; the other 3 get a correct answer: the affine-solve recipe, the k-means recipe with a pointer to L05-T09, and a theory answer) |
 | single-operation requests ("run SSD", "calibrate a camera") | 33/34 on a frozen hold-out (34/34 after a general fix for "how do I ... give me code" questions) (was about 12/41 before the recipes); the code of 40 small requests across all manuals runs without errors |
 | lab solution scripts | all 55 run without errors on test inputs (Labs 08-09 need `pip install torch torchvision ultralytics`); 56 recipe scripts tested the same way; small code requests: 40/40 + 15/15 run without errors, 11 later requests on the newest recipes 7/11 routed right before the strong-overlap rule, 10/11 after (COLMAP recipe falls back to pycolmap when the colmap program is missing; selective search has its own NumPy version when OpenCV contrib lacks it) |
-| `code` (experimental) | about 55% fully correct on custom tasks: always test the code |
+| `code` (experimental) | 13/18 (72%) fully correct on a frozen hold-out of new tasks (10/18 before the 0.3.1 retrieval: tested recipe code as an example plus a checklist of OpenCV usage rules after the task); 15/20 on the first task set (11/20 before; that set was used while building the retrieval): always test the code |
 
 Answers come only from the knowledge base. A fact marked *CV fundamentals, not from the manual* is standard
 textbook knowledge; everything else cites the lab manual page.

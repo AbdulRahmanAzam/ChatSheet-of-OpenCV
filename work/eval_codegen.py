@@ -1,6 +1,6 @@
 """Grade the code generator on the frozen custom tasks (work/eval/code_tasks.py).
 
-    python work/eval_codegen.py [--model=FILE.gguf] [--no-context] [--repair=3] [--only=id1,id2]
+    python work/eval_codegen.py [--model=FILE.gguf] [--no-context] [--repair=3] [--only=id1,id2] [--tasks=code_tasks_holdout2]
 A task passes only if the generated function returns the right answer on the task's own synthetic input.
 """
 from pathlib import Path
@@ -9,12 +9,14 @@ import json, subprocess, sys, tempfile, time
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE / 'eval'))
 import codegen  # noqa: E402
+import importlib  # noqa: E402
 import code_tasks as C  # noqa: E402
 
 GRADER = '''
 import sys
 sys.path.insert(0, sys.argv[3])
-import code_tasks as C
+import importlib
+C = importlib.import_module(sys.argv[4])
 ns = {}
 exec(compile(open(sys.argv[1], encoding='utf-8').read(), 'answer.py', 'exec'), ns)
 task = next(t for t in C.TASKS if t['id'] == sys.argv[2])
@@ -24,12 +26,12 @@ print('PASS' if task['check'](result) else 'WRONG ANSWER: ' + repr(result)[:200]
 '''
 
 
-def grade(code, task, timeout=90):
+def grade(code, task, timeout=90, tasks='code_tasks'):
     with tempfile.TemporaryDirectory() as d:
         Path(d, 'answer.py').write_text(code, encoding='utf-8')
         Path(d, 'grader.py').write_text(GRADER, encoding='utf-8')
         try:
-            r = subprocess.run([sys.executable, 'grader.py', 'answer.py', task['id'], str(HERE / 'eval')], cwd=d,
+            r = subprocess.run([sys.executable, 'grader.py', 'answer.py', task['id'], str(HERE / 'eval'), tasks], cwd=d,
                                capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return 'TIMEOUT'
@@ -46,15 +48,17 @@ def main(argv):
     use_ctx = not opts.get('no-context')
     repair = int(opts.get('repair', 3))
     only = set(opts['only'].split(',')) if 'only' in opts else None
-    tag = f"{Path(model).stem}{'' if use_ctx else '-noctx'}-repair{repair}"
+    tasks = opts.get('tasks', 'code_tasks')
+    T = importlib.import_module(tasks)
+    tag = f"{Path(model).stem}{'' if use_ctx else '-noctx'}-repair{repair}" + ('' if tasks == 'code_tasks' else '-' + tasks) + opts.get('tag', '')
     results, t0 = [], time.time()
-    for task in C.TASKS:
+    for task in T.TASKS:
         if only and task['id'] not in only:
             continue
         question = task['prompt']
         r = codegen.generate(question, model=model, use_context=use_ctx, repair=repair)
         code = r['code'] if r['ok'] else r.get('last_generated', r['code'])   # grade the model's own code
-        verdict = grade(code, task)
+        verdict = grade(code, task, tasks=tasks)
         results.append(dict(id=task['id'], verdict=verdict, checked=r['ok'], attempts=r['attempts'], seconds=r['seconds'], code=code))
         print(f"{task['id']:16s} {'PASS' if verdict == 'PASS' else 'fail'}  checks={'ok' if r['ok'] else 'failed'} "
               f"attempts={r['attempts']} {r['seconds']}s  {'' if verdict == 'PASS' else verdict[:110]}", flush=True)
